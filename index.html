@@ -283,9 +283,9 @@
             </div>
         </div>
 
-        <!-- Правая группа кнопок: Рейсы смены + Обновить + Меню -->
+        <!-- Правая группа кнопок: Рейсы смены (только Админ) + Обновить + Меню -->
         <div class="flex items-center gap-1.5 sm:gap-2 shrink-0 relative">
-            <button id="btnTrips" onclick="openTripsModal()" class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-sky-600 hover:bg-sky-700 active:scale-95 text-white shadow-xs shadow-sky-600/20 transition" title="Планировщик рейсов по автомобилям">
+            <button id="btnTrips" onclick="openTripsModal()" class="admin-only-control flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-sky-600 hover:bg-sky-700 active:scale-95 text-white shadow-xs shadow-sky-600/20 transition" title="Планировщик рейсов по автомобилям">
                 <i data-lucide="truck" class="w-4 h-4"></i>
                 <span>Рейсы</span>
                 <span id="savedTripsCountBadge" class="hidden px-1.5 py-0.2 rounded-full text-[10px] bg-white text-sky-700 font-extrabold">0</span>
@@ -386,7 +386,7 @@
                         <div class="text-[11px] font-medium text-slate-500 truncate">Всего в работе</div>
                         <div id="statTotal" class="text-lg sm:text-xl font-extrabold text-slate-900 mt-0.5">0</div>
                     </button>
-                    <button onclick="setFilter('critical')" class="bg-white hover:bg-red-50/60 p-2.5 rounded-xl border border-red-200/80 shadow-2xs text-left transition">
+                    <button onclick="setFilter('attention')" class="bg-white hover:bg-red-50/60 p-2.5 rounded-xl border border-red-200/80 shadow-2xs text-left transition">
                         <div class="text-[11px] font-medium text-red-600 truncate">Внимание</div>
                         <div id="statAttention" class="text-lg sm:text-xl font-extrabold text-red-600 mt-0.5">0</div>
                     </button>
@@ -413,10 +413,14 @@
                     </button>
                 </div>
 
-                <!-- Фильтры: Все | Пустые | Низкий | Без связи -->
+                <!-- Фильтры: Все | Внимание | Пустые | Низкий | Без связи -->
                 <div id="filterButtonsContainer" class="flex items-center gap-1.5 flex-wrap">
                     <button data-filter="all" onclick="setFilter('all')" class="filter-pill px-2.5 py-1.5 rounded-xl text-[11px] font-semibold border transition flex items-center gap-1">
                         <span>Все</span>
+                        <span class="filter-count px-1.5 py-0.2 rounded-full text-[10px]">0</span>
+                    </button>
+                    <button data-filter="attention" onclick="setFilter('attention')" class="filter-pill px-2.5 py-1.5 rounded-xl text-[11px] font-semibold border transition flex items-center gap-1">
+                        <span>Внимание</span>
                         <span class="filter-count px-1.5 py-0.2 rounded-full text-[10px]">0</span>
                     </button>
                     <button data-filter="critical" onclick="setFilter('critical')" class="filter-pill px-2.5 py-1.5 rounded-xl text-[11px] font-semibold border transition flex items-center gap-1">
@@ -444,7 +448,7 @@
         <main class="flex-1 relative w-full h-full order-1 lg:order-2">
             <div id="map" class="w-full h-full z-10"></div>
 
-            <!-- Баннер активных рейсов смены на карте -->
+            <!-- Баннер активных рейсов смены на карте (только для Администратора) -->
             <div id="activeTripBanner" class="hidden absolute top-14 left-3 right-3 sm:left-14 sm:right-auto z-20 bg-slate-900/95 backdrop-blur-xs text-white px-3.5 py-2.5 rounded-2xl shadow-xl border border-sky-500/40 flex items-center justify-between gap-3 max-w-lg">
                 <div class="min-w-0">
                     <div class="text-[11px] font-bold text-sky-400 uppercase tracking-wider flex items-center gap-1.5">
@@ -506,7 +510,7 @@
         </main>
     </div>
 
-    <!-- МОДАЛЬНОЕ ОКНО: ПЛАНИРОВЩИК СМЕНЫ ПО АВТОМОБИЛЯМ -->
+    <!-- МОДАЛЬНОЕ ОКНО: ПЛАНИРОВЩИК СМЕНЫ ПО АВТОМОБИЛЯМ (Только Администратор) -->
     <div id="tripsModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-2 sm:p-4">
         <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-4xl max-h-[94vh] flex flex-col overflow-hidden">
             <!-- Шапка модального окна -->
@@ -572,7 +576,7 @@
                         </div>
 
                         <div id="truckSelectorGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">
-                            <!-- Карточки машин (567 - 4т, 702 - 4т, 498 - 5т, 040 - 6т, 676 - 10т) -->
+                            <!-- Карточки машин -->
                         </div>
 
                         <!-- Ручное добавление / уменьшение количества выездов со скважины -->
@@ -626,7 +630,7 @@
                             <div id="tripTankProgressBar" class="h-full bg-sky-600 transition-all duration-300" style="width: 0%;"></div>
                         </div>
 
-                        <!-- Сводка по каждому выезду со скважины + кнопка открытия маршрута в Яндекс.Картах -->
+                        <!-- Сводка по каждому выезду со скважины -->
                         <div id="tripRunsBreakdown" class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                             <!-- Карточки выездов -->
                         </div>
@@ -777,7 +781,7 @@
                 </button>
             </div>
             <div class="p-5 space-y-3">
-                <p class="text-xs text-slate-600">Введите PIN-код для доступа к настройкам Google Таблицы и проверке координат.</p>
+                <p class="text-xs text-slate-600">Введите PIN-код для доступа к настройкам Google Таблицы, планировщику рейсов и проверке координат.</p>
                 <input
                     id="pinInput"
                     type="password"
@@ -938,6 +942,10 @@
             ? 'driver'
             : (localStorage.getItem(STORAGE_KEYS.USER_ROLE) === 'driver' ? 'driver' : 'admin');
 
+        function isAdminMode() {
+            return state.userRole === 'admin' && !state.isRoleLockedByUrl;
+        }
+
         function loadSavedShiftPlansFromStorage() {
             try {
                 const raw = localStorage.getItem(STORAGE_KEYS.SAVED_SHIFT_PLANS);
@@ -970,9 +978,7 @@
             kiosks: [],
             filteredKiosks: [],
             unmatchedSheetList: [],
-            // Сохранённые рейсы по автомобилям в текущей смене
             savedShiftPlans: loadSavedShiftPlansFromStorage(),
-            // Черновик текущего настраиваемого рейса
             tripPlanner: {
                 editingPlanId: null,
                 selectedVehicleId: '567',
@@ -992,7 +998,7 @@
         const osrmRouteCache = {};
 
         /* =========================================================================
-           ГЕОМЕТРИЯ И РАССТОЯНИЯ МЕЖДУ ТОЧКАМИ (Формула гаверсинуса)
+           ГЕОМЕТРИЯ И РАССТОЯНИЯ МЕЖДУ ТОЧКАМИ
            ========================================================================= */
         function calcDistanceKm(lat1, lon1, lat2, lon2) {
             if (lat1 == null || lon1 == null || lat2 == null || lon2 == null) return 999;
@@ -1105,7 +1111,7 @@
            УПРАВЛЕНИЕ РОЛЯМИ И PIN-КОДОМ
            ========================================================================= */
         function applyUserRoleUI() {
-            const isAdmin = state.userRole === 'admin' && !state.isRoleLockedByUrl;
+            const isAdmin = isAdminMode();
             const adminControls = document.querySelectorAll('.admin-only-control');
             adminControls.forEach(el => {
                 if (el.id === 'debugHeaderBtn') {
@@ -1116,6 +1122,17 @@
                     el.classList.toggle('hidden', !isAdmin);
                 }
             });
+
+            // В режиме водителя убираем функционал рейсов (закрываем модалку и скрываем оверлей/метки рейсов)
+            if (!isAdmin) {
+                closeModal('tripsModal');
+                if (state.tripPlanner.mapOverlayActive) {
+                    state.tripPlanner.mapOverlayActive = false;
+                }
+                if (tripPolylineLayer) tripPolylineLayer.clearLayers();
+                const banner = document.getElementById('activeTripBanner');
+                if (banner) banner.classList.add('hidden');
+            }
 
             const roleSwitchBtn = document.getElementById('btnRoleSwitch');
             const roleLabel = document.getElementById('roleLabel');
@@ -1131,6 +1148,11 @@
                 roleIcon.setAttribute('data-lucide', isAdmin ? 'shield-check' : 'truck');
                 roleIcon.className = isAdmin ? 'w-4 h-4 text-emerald-600' : 'w-4 h-4 text-sky-600';
                 if (window.lucide) window.lucide.createIcons();
+            }
+
+            if (state.kiosks.length > 0) {
+                renderMapMarkers();
+                resetAndRenderKioskList();
             }
         }
 
@@ -1433,6 +1455,7 @@
         }
 
         function openMultiStopRunInYandex(kioskIdsCsv) {
+            if (!isAdminMode()) return;
             const ids = String(kioskIdsCsv || '').split(',').filter(Boolean);
             const points = [`${WELL_LOCATION.lat},${WELL_LOCATION.lng}`];
             ids.forEach(id => {
@@ -1446,10 +1469,6 @@
             window.open(url, '_blank', 'noopener');
         }
 
-        /**
-         * Строит реальный автомобильный маршрут по дорогам (через OSRM API)
-         * от скважины (Карла Маркса, 1) через все точки выезда.
-         */
         async function fetchRoadRouteGeometry(waypointsLatLng) {
             if (!Array.isArray(waypointsLatLng) || waypointsLatLng.length < 2) {
                 return { coords: waypointsLatLng || [], distanceKm: 0, isRoad: false };
@@ -1460,7 +1479,6 @@
                 return osrmRouteCache[cacheKey];
             }
 
-            // OSRM принимает координаты в формате lng,lat
             const coordsParam = waypointsLatLng.map(p => `${p[1].toFixed(6)},${p[0].toFixed(6)}`).join(';');
             const url = `https://router.project-osrm.org/route/v1/driving/${coordsParam}?overview=full&geometries=geojson`;
 
@@ -1485,7 +1503,6 @@
                 console.warn('Не удалось получить дорожный граф OSRM, используется резервная линия:', e);
             }
 
-            // Резервный расчёт прямой линии, если дорожный сервис недоступен
             let fallbackDist = 0;
             for (let i = 1; i < waypointsLatLng.length; i++) {
                 fallbackDist += calcDistanceKm(
@@ -1775,15 +1792,10 @@
             return (!isNaN(val) && val > 0) ? Math.round(val) : 0;
         }
 
-        /**
-         * Оценивает индекс срочности заправки киоска (чем МЕНЬШЕ значение, тем ВЫШЕ приоритет):
-         * учитывает остаток воды (%), средние дневные продажи AVR (л/день) и запас хода в днях.
-         */
         function calcKioskUrgencyIndex(kiosk) {
             const pct = kiosk.levelInfo ? kiosk.levelInfo.percent : 50;
             const avr = kiosk.avrDailyLiters || 0;
             const daysLeft = avr > 0 ? Math.min(10, (kiosk.levelInfo.liters / avr)) : 4.0;
-            // Высокий AVR и малый запас хода уменьшают индекс (поднимают приоритет в очереди)
             const avrBonus = Math.min(18, avr / 35);
             return pct * 0.42 + daysLeft * 4.5 - avrBonus;
         }
@@ -1803,6 +1815,9 @@
             let idxDir = findCol(['направлен', 'маршрут', 'район', 'зона', 'ветка', 'сектор', 'direction', 'route']);
             let idxAuto = findCol(['авто', 'машин', 'тоннаж', 'транспорт', 'допуск', 'truck', 'car']);
             let idxAvr = findCol(['avr', 'средн', 'продаж', 'расход', 'суточ', 'сбыт', 'avg', 'sales']);
+            let idxTemp = findCol(['темп', 'temp']);
+            let idxErr = findCol(['ошиб', 'err']);
+            let idxTask = findCol(['задач', 'task']);
             let idxLat = findCol(['широта', 'lat', 'latitude']);
             let idxLng = findCol(['долгота', 'lng', 'lon', 'longitude']);
 
@@ -1862,6 +1877,26 @@
                 const avrDailyLiters = idxAvr >= 0 ? parseAvrDailyLiters(row[idxAvr]) : 0;
                 const refillNeedLiters = calculateRefillNeedLiters(capacity, levelInfo.liters);
 
+                const problems = [];
+                if (idxTemp >= 0) {
+                    const tempNum = parseFloat(String(row[idxTemp] || '').replace(',', '.'));
+                    if (!isNaN(tempNum) && (tempNum <= 0 || tempNum >= 60)) {
+                        problems.push(`🌡️ ${tempNum}°C`);
+                    }
+                }
+                if (idxErr >= 0) {
+                    const cleanErr = String(row[idxErr] || '').replace(/\*/g, '').trim();
+                    if (/^\d{4}$/.test(cleanErr) && cleanErr !== '0000' && cleanErr !== '0001' && cleanErr !== '0200') {
+                        problems.push(`⚠️ ERR: ${cleanErr}`);
+                    }
+                }
+                if (idxTask >= 0) {
+                    const taskText = String(row[idxTask] || '').trim();
+                    if (taskText) {
+                        problems.push(`📋 ${taskText}`);
+                    }
+                }
+
                 let lat = idxLat >= 0 ? parseCoordinateValue(row[idxLat]) : NaN;
                 let lng = idxLng >= 0 ? parseCoordinateValue(row[idxLng]) : NaN;
 
@@ -1885,6 +1920,7 @@
                     truckAccess,
                     avrDailyLiters,
                     refillNeedLiters,
+                    problems,
                     lat: hasValidCoords ? lat : null,
                     lng: hasValidCoords ? lng : null,
                     hasValidCoords
@@ -2007,33 +2043,28 @@
             }
         }
 
-        /* =========================================================================
-           ПЛАНИРОВЩИК СМЕНЫ ПО АВТОМОБИЛЯМ (Старт от скважины: Карла Маркса, 1)
-           ========================================================================= */
-        function persistSavedShiftPlans() {
-            try {
-                localStorage.setItem(STORAGE_KEYS.SAVED_SHIFT_PLANS, JSON.stringify(state.savedShiftPlans));
-            } catch (e) {}
-            updateSavedShiftHeaderBadge();
-        }
-
-        function updateSavedShiftHeaderBadge() {
-            const badge = document.getElementById('savedTripsCountBadge');
-            const count = state.savedShiftPlans.length;
-            if (badge) {
-                badge.classList.toggle('hidden', count === 0);
-                badge.textContent = String(count);
-            }
-        }
-
         function getVehicleConfig(vehicleId) {
             return FLEET_VEHICLES.find(v => v.id === vehicleId) || FLEET_VEHICLES[0];
         }
 
-        function isKioskAccessibleForVehicle(kiosk, vehicle) {
-            if (!kiosk || !kiosk.truckAccess || !Array.isArray(kiosk.truckAccess.allowedTonnages)) {
-                return true;
+        function updateSavedShiftHeaderBadge() {
+            const badge = document.getElementById('savedTripsCountBadge');
+            if (!badge) return;
+            const count = state.savedShiftPlans.length;
+            badge.textContent = String(count);
+            badge.classList.toggle('hidden', count === 0);
+        }
+
+        function persistSavedShiftPlans() {
+            try {
+                localStorage.setItem(STORAGE_KEYS.SAVED_SHIFT_PLANS, JSON.stringify(state.savedShiftPlans));
+            } catch (e) {
+                console.warn('Не удалось сохранить рейсы в localStorage:', e);
             }
+            updateSavedShiftHeaderBadge();
+        }
+
+        function isKioskAccessibleForVehicle(kiosk, vehicle) {
             return kiosk.truckAccess.allowedTonnages.includes(vehicle.tonnage);
         }
 
@@ -2052,6 +2083,7 @@
         }
 
         function openTripsModal() {
+            if (!isAdminMode()) return;
             toggleMobileMenu(false);
             if (!state.tripPlanner.selectedKioskIds.length || !state.tripPlanner.selectedDirections.length) {
                 autoBuildTripDraft();
@@ -2063,11 +2095,13 @@
         }
 
         function selectVehicleForTrip(vehicleId) {
+            if (!isAdminMode()) return;
             state.tripPlanner.selectedVehicleId = vehicleId;
             autoBuildTripDraft();
         }
 
         function changeDraftRunsCount(delta) {
+            if (!isAdminMode()) return;
             const next = Math.max(1, Math.min(12, state.tripPlanner.runsCount + delta));
             if (next === state.tripPlanner.runsCount) return;
             state.tripPlanner.runsCount = next;
@@ -2075,10 +2109,6 @@
             renderTripsModalUI();
         }
 
-        /**
-         * Упорядочивает киоски с учётом выезда от скважины (Карла Маркса, 1)
-         * и цепочки ближайших соседей с приоритетом низкого уровня воды.
-         */
         function sortKiosksByNearestNeighbor(kiosksList) {
             if (kiosksList.length <= 1) return [...kiosksList];
 
@@ -2123,7 +2153,6 @@
                     currentRun = { runNumber: runs.length + 1, stops: [], usedLiters: 0, totalDistanceKm: 0 };
                 }
 
-                // Считаем дистанцию от скважины (для 1-й точки выезда) либо от предыдущего киоска
                 const prevLat = currentRun.stops.length === 0 ? WELL_LOCATION.lat : currentRun.stops[currentRun.stops.length - 1].lat;
                 const prevLng = currentRun.stops.length === 0 ? WELL_LOCATION.lng : currentRun.stops[currentRun.stops.length - 1].lng;
                 const legDist = calcDistanceKm(prevLat, prevLng, k.lat, k.lng);
@@ -2230,7 +2259,6 @@
                 for (let i = 0; i < remaining.length; i++) {
                     const cand = remaining[i];
                     const distKm = calcDistanceKm(anchorLat, anchorLng, cand.lat, cand.lng);
-                    // Сочетаем близость к текущей точке, низкий остаток и скорость продаж AVR (л/день)
                     const rank = distKm * 4.0 + calcKioskUrgencyIndex(cand);
                     if (rank < bestRank) {
                         bestRank = rank;
@@ -2262,6 +2290,7 @@
         }
 
         function toggleTripDirection(dirName) {
+            if (!isAdminMode()) return;
             const list = state.tripPlanner.selectedDirections;
             const idx = list.indexOf(dirName);
             if (idx >= 0) {
@@ -2274,6 +2303,7 @@
         }
 
         function toggleTripKioskStop(kioskId) {
+            if (!isAdminMode()) return;
             const list = state.tripPlanner.selectedKioskIds;
             const idx = list.indexOf(kioskId);
             if (idx >= 0) {
@@ -2285,6 +2315,7 @@
         }
 
         function saveCurrentDraftToShift() {
+            if (!isAdminMode()) return;
             const vehicle = getVehicleConfig(state.tripPlanner.selectedVehicleId);
             const selectedIdSet = new Set(state.tripPlanner.selectedKioskIds);
             const selectedStops = state.kiosks.filter(k => selectedIdSet.has(k.id));
@@ -2350,6 +2381,7 @@
         }
 
         function editSavedShiftPlan(planId) {
+            if (!isAdminMode()) return;
             const plan = state.savedShiftPlans.find(p => p.id === planId);
             if (!plan) return;
 
@@ -2363,6 +2395,7 @@
         }
 
         function deleteSavedShiftPlan(planId) {
+            if (!isAdminMode()) return;
             state.savedShiftPlans = state.savedShiftPlans.filter(p => p.id !== planId);
             if (state.tripPlanner.editingPlanId === planId) {
                 state.tripPlanner.editingPlanId = null;
@@ -2376,6 +2409,7 @@
         }
 
         function clearAllSavedShiftPlans() {
+            if (!isAdminMode()) return;
             if (state.savedShiftPlans.length === 0) {
                 showToast('Список сохранённых рейсов уже пуст', 'info');
                 return;
@@ -2400,7 +2434,6 @@
             const totalFleetCapacity = vehicle.capacityLiters * runsCount;
             const busyElsewhere = getAssignedKioskIdsInOtherPlans();
 
-            // 0. Рендер списка сохранённых рейсов по автомобилям
             const savedCountEl = document.getElementById('savedShiftPlansCount');
             const savedContainer = document.getElementById('savedShiftPlansContainer');
             if (savedCountEl) savedCountEl.textContent = String(state.savedShiftPlans.length);
@@ -2441,7 +2474,6 @@
                 }
             }
 
-            // Шапка редактора
             const editorBadge = document.getElementById('editorModeBadge');
             const selectedVehHeader = document.getElementById('selectedVehicleHeaderBadge');
             const cancelEditBtn = document.getElementById('btnCancelEditTrip');
@@ -2459,7 +2491,6 @@
             if (cancelEditBtn) cancelEditBtn.classList.toggle('hidden', !state.tripPlanner.editingPlanId);
             if (saveBtnLabel) saveBtnLabel.textContent = state.tripPlanner.editingPlanId ? 'Сохранить изменения' : `Сохранить рейс для ${vehicle.plate} и далее`;
 
-            // 1. Карточки конкретных автомобилей
             const truckGrid = document.getElementById('truckSelectorGrid');
             if (truckGrid) {
                 truckGrid.innerHTML = FLEET_VEHICLES.map(v => {
@@ -2494,7 +2525,6 @@
                 hintEl.textContent = `${runsCount} выезд. × ${vehicle.capacityLiters} л = ${totalFleetCapacity} л всего`;
             }
 
-            // 2. Направления
             const dirStats = {};
             state.kiosks.forEach(k => {
                 if (busyElsewhere.has(k.id) || !isKioskAccessibleForVehicle(k, vehicle) || !isKioskEligibleForRefill(k)) return;
@@ -2537,7 +2567,6 @@
                 }
             }
 
-            // 3. Автоматическая группировка выбранных точек по выездам со скважины
             const selectedDirSet = new Set(state.tripPlanner.selectedDirections);
             const selectedIdSet = new Set(state.tripPlanner.selectedKioskIds);
 
@@ -2675,6 +2704,7 @@
         }
 
         function showSavedShiftOnMap() {
+            if (!isAdminMode()) return;
             if (state.savedShiftPlans.length === 0) {
                 if (state.tripPlanner.selectedKioskIds.length > 0) {
                     saveCurrentDraftToShift();
@@ -2695,7 +2725,6 @@
                 .filter(k => allPlannedIds.has(k.id) && k.hasValidCoords)
                 .map(k => [k.lat, k.lng]);
 
-            // Включаем скважину в охват карты
             validCoords.push([WELL_LOCATION.lat, WELL_LOCATION.lng]);
 
             if (map && validCoords.length > 0) {
@@ -2744,7 +2773,7 @@
             const banner = document.getElementById('activeTripBanner');
             if (tripPolylineLayer) tripPolylineLayer.clearLayers();
 
-            const isActive = state.tripPlanner.mapOverlayActive && state.savedShiftPlans.length > 0;
+            const isActive = isAdminMode() && state.tripPlanner.mapOverlayActive && state.savedShiftPlans.length > 0;
             if (banner) banner.classList.toggle('hidden', !isActive);
 
             renderMapMarkers();
@@ -2753,7 +2782,6 @@
 
             const renderToken = ++state.tripPlanner.routeRenderToken;
 
-            // Добавляем маркер скважины (ул. Карла Маркса, 1)
             createWellMarker().addTo(tripPolylineLayer);
 
             let totalStops = 0;
@@ -2789,13 +2817,11 @@
                     if (renderToken !== state.tripPlanner.routeRenderToken) return;
 
                     const run = runsBreakdown[rIdx];
-                    // Каждый выезд начинается от скважины (Карла Маркса, 1)
                     const waypoints = [[WELL_LOCATION.lat, WELL_LOCATION.lng]];
                     run.stops.forEach(s => {
                         if (s.hasValidCoords) waypoints.push([s.lat, s.lng]);
                     });
 
-                    // Если у автомобиля несколько выездов, машина возвращается на скважину после предыдущего выезда
                     if (rIdx + 1 < runsBreakdown.length) {
                         waypoints.push([WELL_LOCATION.lat, WELL_LOCATION.lng]);
                     }
@@ -2806,7 +2832,6 @@
                     totalRoadDistanceKm += roadData.distanceKm;
                     if (roadData.isRoad) hasAnyRoadGeometry = true;
 
-                    // Белая подложка под линией маршрута для чёткой читаемости на карте 2ГИС
                     L.polyline(roadData.coords, {
                         color: '#ffffff',
                         weight: 7,
@@ -2815,7 +2840,6 @@
                         lineCap: 'round'
                     }).addTo(tripPolylineLayer);
 
-                    // Основная цветная линия маршрута по дорогам
                     const routeLine = L.polyline(roadData.coords, {
                         color: plan.color || '#0284c7',
                         weight: 4.5,
@@ -2844,6 +2868,7 @@
         }
 
         function copyAllShiftManifests() {
+            if (!isAdminMode()) return;
             if (state.savedShiftPlans.length === 0) {
                 showToast('В смене нет сохранённых рейсов', 'warning');
                 return;
@@ -2916,6 +2941,7 @@
 
         function updateKpiAndFilterCounts() {
             let countActiveAll = 0;
+            let countAttention = 0;
             let countCritical = 0;
             let countLow = 0;
             let countOffline = 0;
@@ -2930,13 +2956,16 @@
                 else if (k.status === 'low') countLow++;
                 else if (k.status === 'offline') countOffline++;
 
+                const hasMonProblems = Boolean(k.problems && k.problems.length > 0);
+                if (hasMonProblems || k.status === 'critical' || k.status === 'offline') {
+                    countAttention++;
+                }
+
                 if (k.status !== 'offline') {
                     sumPercent += k.levelInfo.percent;
                     activeTelemetryCount++;
                 }
             }
-
-            const countAttention = countCritical + countLow + countOffline;
 
             document.getElementById('statTotal').textContent = String(countActiveAll);
             document.getElementById('statAttention').textContent = String(countAttention);
@@ -2951,6 +2980,7 @@
 
             const countsMap = {
                 all: countActiveAll,
+                attention: countAttention,
                 critical: countCritical,
                 low: countLow,
                 offline: countOffline
@@ -2996,12 +3026,18 @@
             const f = state.currentFilter;
 
             state.filteredKiosks = state.kiosks.filter(k => {
-                if (f !== 'all' && k.status !== f) {
+                if (f === 'attention') {
+                    const hasMonProblems = Boolean(k.problems && k.problems.length > 0);
+                    if (!hasMonProblems && k.status !== 'critical' && k.status !== 'offline') {
+                        return false;
+                    }
+                } else if (f !== 'all' && k.status !== f) {
                     return false;
                 }
 
                 if (q) {
-                    const hay = `${k.id} ${k.address} ${k.direction} ${k.truckAccess.label} ${k.levelInfo.displayValue}`.toLowerCase();
+                    const monText = (k.problems || []).join(' ');
+                    const hay = `${k.id} ${k.address} ${k.direction} ${k.truckAccess.label} ${k.levelInfo.displayValue} ${monText}`.toLowerCase();
                     if (!hay.includes(q)) return false;
                 }
                 return true;
@@ -3012,6 +3048,7 @@
         }
 
         function getAssignedShiftPlanInfo(kioskId) {
+            if (!isAdminMode()) return null;
             for (let i = 0; i < state.savedShiftPlans.length; i++) {
                 const plan = state.savedShiftPlans[i];
                 if ((plan.kioskIds || []).includes(kioskId)) {
@@ -3076,6 +3113,7 @@
             const meta = STATUS_META[kiosk.status] || STATUS_META.full;
             const pct = kiosk.levelInfo.percent;
             const shiftInfo = getAssignedShiftPlanInfo(kiosk.id);
+            const monProblems = kiosk.problems || [];
 
             return `
                 <div class="p-3.5 font-sans">
@@ -3114,6 +3152,12 @@
                         <span class="font-medium text-slate-700">${escapeHtml(kiosk.timeInfo.formatted)}</span>
                     </div>
 
+                    ${monProblems.length > 0 ? `
+                        <div class="mt-2 p-2 rounded-xl bg-red-50 border border-red-200 text-[11px] text-red-700 font-semibold space-y-0.5">
+                            ${monProblems.map(p => `<div>${escapeHtml(p)}</div>`).join('')}
+                        </div>
+                    ` : ''}
+
                     <div class="mt-3 grid grid-cols-2 gap-2">
                         <button onclick="openYandexRoute(${kiosk.lat}, ${kiosk.lng})" class="px-2.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-950 font-bold text-xs transition text-center shadow-xs">
                             Яндекс
@@ -3133,12 +3177,13 @@
             plainMarkerGroup.clearLayers();
             markersById = {};
 
-            const useClusters = Boolean(state.clusteringEnabled && clusterGroup && !state.tripPlanner.mapOverlayActive);
+            const overlayActive = isAdminMode() && state.tripPlanner.mapOverlayActive && state.savedShiftPlans.length > 0;
+            const useClusters = Boolean(state.clusteringEnabled && clusterGroup && !overlayActive);
             const targetGroup = useClusters ? clusterGroup : plainMarkerGroup;
             const markersToAdd = [];
 
             let sourceList = state.filteredKiosks;
-            if (state.tripPlanner.mapOverlayActive && state.savedShiftPlans.length > 0) {
+            if (overlayActive) {
                 const shiftIds = new Set();
                 state.savedShiftPlans.forEach(p => (p.kioskIds || []).forEach(id => shiftIds.add(id)));
                 sourceList = state.kiosks.filter(k => shiftIds.has(k.id));
@@ -3202,6 +3247,7 @@
                 const k = state.filteredKiosks[i];
                 const meta = STATUS_META[k.status] || STATUS_META.full;
                 const shiftInfo = getAssignedShiftPlanInfo(k.id);
+                const monProblems = k.problems || [];
 
                 const card = document.createElement('div');
                 card.className = 'bg-white hover:border-sky-300 border border-slate-200/90 rounded-2xl p-3 shadow-2xs transition cursor-pointer flex items-center gap-3 active:scale-[0.99]';
@@ -3235,6 +3281,8 @@
                             <span class="text-[11px] text-slate-400 truncate">${escapeHtml(k.timeInfo.formatted)}</span>
                         </div>
 
+                        ${monProblems.length > 0 ? `<div class="mt-1.5 flex flex-wrap gap-1">${monProblems.map(p => `<span class="px-1.5 py-0.5 rounded bg-red-50 text-red-700 border border-red-200 text-[10px] font-semibold">${escapeHtml(p)}</span>`).join('')}</div>` : ''}
+
                         ${!k.hasValidCoords ? '<div class="mt-1 text-[10px] font-semibold text-purple-600">Нет координат на карте</div>' : ''}
                     </div>
                 `;
@@ -3265,8 +3313,9 @@
                 toggleMobileSheet(false);
             }
 
+            const overlayActive = isAdminMode() && state.tripPlanner.mapOverlayActive;
             const latLng = marker.getLatLng();
-            if (state.clusteringEnabled && clusterGroup && !state.tripPlanner.mapOverlayActive) {
+            if (state.clusteringEnabled && clusterGroup && !overlayActive) {
                 clusterGroup.zoomToShowLayer(marker, () => {
                     marker.openPopup();
                 });
