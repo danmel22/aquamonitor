@@ -1931,7 +1931,7 @@
                 const problems = [];
                 if (idxTemp !== -1 && row[idxTemp] !== undefined && row[idxTemp] !== '') {
                     const t = parseFloat(String(row[idxTemp]).replace(',', '.'));
-                    if (!isNaN(t) && (t <= 0 || t >= 60)) problems.push(`Темп: ${t}°C`);
+                    if (!isNaN(t) && (t <= 3 || t >= 20)) problems.push(`Темп: ${t}°C`);
                 }
                 if (idxErr !== -1 && row[idxErr]) {
                     const errCode = String(row[idxErr]).replace(/\*/g, '').trim();
