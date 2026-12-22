@@ -3039,18 +3039,47 @@
                     const ansText = String(parsedJson.ANS || '').trim();
                     const codeText = String(parsedJson.CODE || '').trim();
                     const lines = ansText ? ansText.split(/\r?\n/).filter(Boolean) : [];
+                    const denomSpecs = [
+                        { label: '1₽ монета', short: '1₽ м.' },
+                        { label: '2₽ монета', short: '2₽ м.' },
+                        { label: '5₽ монета', short: '5₽ м.' },
+                        { label: '10₽ монета', short: '10₽ м.' },
+                        { label: '10₽ купюра', short: '10₽ к.' },
+                        { label: '50₽ купюра', short: '50₽ к.' },
+                        { label: '100₽ купюра', short: '100₽ к.' },
+                        { label: '200₽ купюра', short: '200₽ к.' },
+                        { label: '500₽ купюра', short: '500₽ к.' },
+                        { label: '1000₽ купюра', short: '1000₽ к.' },
+                        { label: '5000₽ купюра', short: '5000₽ к.' }
+                    ];
                     const logRows = lines.map(line => {
                         const m = line.trim().match(/^\[\d+\]\s+(\d{2}\.\d{2}\.\d{2})\s+(\d{2}:\d{2})\s+(\d+)\s*r\s+(\d+)\s*l\s+(.+)$/i);
                         if (!m) return null;
                         const payRaw = m[5].trim();
                         const isCard = /CARD/i.test(payRaw);
+                        const cashDenominations = [];
+                        if (!isCard && /^[\d,\s]+$/.test(payRaw)) {
+                            const counts = payRaw.split(',').map(v => parseInt(v.trim(), 10) || 0);
+                            counts.forEach((cnt, idx) => {
+                                if (cnt > 0) {
+                                    const spec = denomSpecs[idx] || { label: `Поз. ${idx + 1}`, short: `№${idx + 1}` };
+                                    cashDenominations.push({
+                                        count: cnt,
+                                        label: `${spec.label} — ${cnt} шт`,
+                                        short: `${spec.short} ×${cnt}`
+                                    });
+                                }
+                            });
+                        }
                         return {
                             date: m[1],
                             time: m[2],
                             rub: m[3],
                             liters: m[4],
                             payType: isCard ? 'Карта' : 'Наличные',
-                            isCard
+                            isCard,
+                            cashDenominations,
+                            rawCash: !isCard ? payRaw : ''
                         };
                     }).filter(Boolean);
 
@@ -3069,13 +3098,21 @@
                                     <tbody class="divide-y divide-slate-100">
                                         ${logRows.map(r => `
                                             <tr class="hover:bg-slate-50">
-                                                <td class="py-2 px-3 text-slate-700 font-medium">${escapeHtml(r.date)} <span class="text-slate-400">${escapeHtml(r.time)}</span></td>
-                                                <td class="py-2 px-3 font-bold text-slate-900">${escapeHtml(r.rub)} ₽</td>
-                                                <td class="py-2 px-3 font-semibold text-sky-700">${escapeHtml(r.liters)} л</td>
-                                                <td class="py-2 px-3">
+                                                <td class="py-2 px-3 text-slate-700 font-medium align-top">${escapeHtml(r.date)} <span class="text-slate-400">${escapeHtml(r.time)}</span></td>
+                                                <td class="py-2 px-3 font-bold text-slate-900 align-top">${escapeHtml(r.rub)} ₽</td>
+                                                <td class="py-2 px-3 font-semibold text-sky-700 align-top">${escapeHtml(r.liters)} л</td>
+                                                <td class="py-2 px-3 align-top">
                                                     <span class="px-2 py-0.5 rounded-md text-[10px] font-bold ${r.isCard ? 'bg-indigo-50 text-indigo-700 border border-indigo-200' : 'bg-emerald-50 text-emerald-700 border border-emerald-200'}">
                                                         ${escapeHtml(r.payType)}
                                                     </span>
+                                                    ${!r.isCard ? `
+                                                        <div class="mt-1 flex flex-wrap gap-1">
+                                                            ${r.cashDenominations.length > 0
+                                                                ? r.cashDenominations.map(d => `<span title="${escapeHtml(d.label)}" class="px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-semibold">${escapeHtml(d.short)}</span>`).join('')
+                                                                : `<span class="text-[10px] text-slate-400">без монет/купюр</span>`
+                                                            }
+                                                        </div>
+                                                    ` : ''}
                                                 </td>
                                             </tr>
                                         `).join('')}
