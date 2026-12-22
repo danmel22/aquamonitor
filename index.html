@@ -295,14 +295,6 @@
                     <span id="clusterLabel" class="text-[11px] font-bold text-sky-700">ВКЛ</span>
                 </button>
 
-                <button id="btnLegendToggle" onclick="toggleMapLegend(); toggleMobileMenu(false);" class="w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-xs font-medium text-slate-700 hover:bg-slate-100 transition">
-                    <span class="flex items-center gap-2">
-                        <i data-lucide="info" class="w-4 h-4 text-slate-500"></i>
-                        <span>Легенда карты</span>
-                    </span>
-                    <span id="legendToggleLabel" class="text-[11px] font-semibold text-emerald-600">Показана</span>
-                </button>
-
                 <div class="admin-only-control border-t border-slate-100 my-1"></div>
 
                 <button onclick="copyDriverLink(); toggleMobileMenu(false);" class="admin-only-control w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-medium text-slate-700 hover:bg-slate-100 transition text-left">
@@ -427,37 +419,45 @@
                 <span>Вся сеть</span>
             </button>
 
+            <button id="btnLocateMe" onclick="locateUser()" class="absolute top-3 right-3 z-20 bg-white/95 backdrop-blur-xs hover:bg-white active:scale-95 text-slate-700 px-3 py-2 rounded-xl shadow-md border border-slate-200 text-xs font-semibold flex items-center gap-1.5 transition" title="Определить моё местоположение">
+                <i data-lucide="crosshair" id="locateMeIcon" class="w-3.5 h-3.5 text-sky-600"></i>
+                <span class="hidden sm:inline">Где я</span>
+            </button>
+
             <button id="btnMobileOpenList" onclick="toggleMobileSheet(true)" class="lg:hidden absolute bottom-20 right-3 z-20 bg-slate-900/90 backdrop-blur-xs hover:bg-slate-900 active:scale-95 text-white px-3.5 py-2.5 rounded-2xl shadow-lg text-xs font-bold flex items-center gap-1.5 transition">
                 <i data-lucide="list-filter" class="w-4 h-4 text-sky-400"></i>
                 <span>Фильтры</span>
             </button>
 
-            <div id="mapLegendCard" class="absolute bottom-20 lg:bottom-5 left-3 z-20 bg-white/95 backdrop-blur-xs p-2.5 sm:p-3 rounded-2xl shadow-lg border border-slate-200/90 text-[11px] sm:text-xs space-y-1 sm:space-y-1.5 max-w-[195px] sm:min-w-[195px]">
-                <div class="flex items-center justify-between gap-2 pb-1 border-b border-slate-100">
-                    <span class="font-bold text-slate-800">Обозначения</span>
-                    <button onclick="toggleMapLegend(false)" class="text-slate-400 hover:text-slate-700 p-0.5 rounded" title="Скрыть легенду">
-                        <i data-lucide="x" class="w-3.5 h-3.5"></i>
-                    </button>
-                </div>
-                <div class="flex items-center gap-2">
-                    <span class="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-red-500 border border-white shadow-xs shrink-0"></span>
-                    <span class="text-slate-700 leading-tight">Пусто / DOWN (&lt;200л)</span>
-                </div>
-                <div class="flex items-center gap-2">
-                    <span class="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full border border-slate-300 shadow-xs shrink-0" style="background:#ea9999;"></span>
-                    <span class="text-slate-700 leading-tight">LOW / 200л–40% (25%)</span>
-                </div>
-                <div class="flex items-center gap-2">
-                    <span class="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full border border-slate-300 shadow-xs shrink-0" style="background:#ffe599;"></span>
-                    <span class="text-slate-700 leading-tight">MID / 40%–80% (75%)</span>
-                </div>
-                <div class="flex items-center gap-2">
-                    <span class="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-emerald-500 border border-white shadow-xs shrink-0"></span>
-                    <span class="text-slate-700 leading-tight">HI / FULL (&ge;80%)</span>
-                </div>
-                <div class="flex items-center gap-2">
-                    <span class="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-purple-600 border border-white shadow-xs shrink-0"></span>
-                    <span class="text-slate-700 leading-tight">Без связи (&gt;60 мин)</span>
+            <div id="mapLegendCard" class="absolute bottom-20 lg:bottom-5 left-3 z-20 bg-white/95 backdrop-blur-xs rounded-2xl shadow-lg border border-slate-200/90 text-[11px] sm:text-xs max-w-[205px] overflow-hidden transition-all">
+                <button id="btnLegendCollapse" type="button" onclick="toggleMapLegend()" aria-expanded="false" class="w-full flex items-center justify-between gap-2 px-3 py-2 font-bold text-slate-800 hover:bg-slate-50 transition">
+                    <span class="flex items-center gap-1.5">
+                        <i data-lucide="info" class="w-3.5 h-3.5 text-sky-600"></i>
+                        <span>Обозначения</span>
+                    </span>
+                    <i data-lucide="chevron-up" id="legendChevron" class="w-3.5 h-3.5 text-slate-400 transition-transform duration-200"></i>
+                </button>
+                <div id="mapLegendBody" class="hidden px-3 pb-3 pt-1 border-t border-slate-100 space-y-1 sm:space-y-1.5 sm:min-w-[195px]">
+                    <div class="flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-red-500 border border-white shadow-xs shrink-0"></span>
+                        <span class="text-slate-700 leading-tight">Пусто / DOWN (&lt;200л)</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full border border-slate-300 shadow-xs shrink-0" style="background:#ea9999;"></span>
+                        <span class="text-slate-700 leading-tight">LOW / 200л–40% (25%)</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full border border-slate-300 shadow-xs shrink-0" style="background:#ffe599;"></span>
+                        <span class="text-slate-700 leading-tight">MID / 40%–80% (75%)</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-emerald-500 border border-white shadow-xs shrink-0"></span>
+                        <span class="text-slate-700 leading-tight">HI / FULL (&ge;80%)</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-slate-500 border border-white shadow-xs shrink-0"></span>
+                        <span class="text-slate-700 leading-tight">Без связи (&gt;60 мин)</span>
+                    </div>
                 </div>
             </div>
         </main>
@@ -863,10 +863,10 @@
             offline: {
                 label: 'Без связи (>60м)',
                 shortLabel: 'Без связи',
-                color: '#7c3aed',
+                color: '#64748b',
                 textColor: '#ffffff',
-                badgeBg: 'bg-purple-50 text-purple-700 border-purple-200',
-                barColor: '#7c3aed',
+                badgeBg: 'bg-slate-100 text-slate-700 border-slate-300',
+                barColor: '#64748b',
                 priority: 2
             },
             low: {
@@ -936,7 +936,7 @@
             isRoleLockedByUrl,
             mobileSheetExpanded: false,
             mobileMenuOpen: false,
-            legendVisible: true,
+            legendVisible: false,
             isDemoMode: true,
             clusteringEnabled: true,
             currentFilter: 'all',
@@ -963,6 +963,56 @@
         let plainMarkerGroup = null;
         let markersById = {};
         let plainRenderFrameId = null;
+        let userLocationMarker = null;
+        let userLocationCircle = null;
+
+        function locateUser() {
+            if (!map) return;
+            if (!navigator.geolocation) {
+                showToast('Геолокация не поддерживается вашим браузером', 'error');
+                return;
+            }
+
+            const icon = document.getElementById('locateMeIcon');
+            if (icon) icon.classList.add('animate-spin-fast');
+
+            navigator.geolocation.getCurrentPosition(
+                (position) => {
+                    if (icon) icon.classList.remove('animate-spin-fast');
+                    const { latitude, longitude, accuracy } = position.coords;
+
+                    if (userLocationMarker) map.removeLayer(userLocationMarker);
+                    if (userLocationCircle) map.removeLayer(userLocationCircle);
+
+                    userLocationCircle = L.circle([latitude, longitude], {
+                        radius: Math.min(accuracy || 30, 500),
+                        color: '#0284c7',
+                        fillColor: '#38bdf8',
+                        fillOpacity: 0.2,
+                        weight: 1.5
+                    }).addTo(map);
+
+                    userLocationMarker = L.circleMarker([latitude, longitude], {
+                        radius: 8,
+                        color: '#ffffff',
+                        fillColor: '#0284c7',
+                        fillOpacity: 1,
+                        weight: 3
+                    }).addTo(map).bindPopup('<b>Вы здесь</b>');
+
+                    map.setView([latitude, longitude], Math.max(map.getZoom(), 15), { animate: true });
+                    showToast('Местоположение определено', 'success');
+                },
+                (err) => {
+                    if (icon) icon.classList.remove('animate-spin-fast');
+                    const msg = err.code === 1
+                        ? 'Доступ к геолокации запрещён в настройках браузера'
+                        : 'Не удалось определить местоположение';
+                    showToast(msg, 'warning');
+                },
+                { enableHighAccuracy: true, timeout: 10000, maximumAge: 30000 }
+            );
+        }
 
         function calcDistanceKm(lat1, lon1, lat2, lon2) {
             if (lat1 == null || lon1 == null || lat2 == null || lon2 == null) return 999;
@@ -1178,16 +1228,15 @@
         }
 
         function toggleMapLegend(forceVisible) {
-            const card = document.getElementById('mapLegendCard');
-            const label = document.getElementById('legendToggleLabel');
-            if (!card) return;
+            const body = document.getElementById('mapLegendBody');
+            const btn = document.getElementById('btnLegendCollapse');
+            const chevron = document.getElementById('legendChevron');
+            if (!body) return;
             const nextState = typeof forceVisible === 'boolean' ? forceVisible : !state.legendVisible;
             state.legendVisible = nextState;
-            card.classList.toggle('hidden', !nextState);
-            if (label) {
-                label.textContent = nextState ? 'Показана' : 'Скрыта';
-                label.className = nextState ? 'text-[11px] font-semibold text-emerald-600' : 'text-[11px] font-semibold text-slate-400';
-            }
+            body.classList.toggle('hidden', !nextState);
+            if (btn) btn.setAttribute('aria-expanded', String(nextState));
+            if (chevron) chevron.classList.toggle('rotate-180', nextState);
         }
 
         function toggleClustering() {
@@ -1235,14 +1284,29 @@
         }
 
         function initMap() {
-            map = L.map('map', {
-                center: [53.516, 49.30],
-                zoom: 12,
-                minZoom: 3,
-                maxZoom: 18,
-                zoomControl: true,
-                preferCanvas: true
-            });
+            const mapEl = document.getElementById('map');
+            if (!mapEl || typeof L === 'undefined') return null;
+
+            if (!map) {
+                map = L.map(mapEl, {
+                    center: [53.516, 49.30],
+                    zoom: 12,
+                    minZoom: 3,
+                    maxZoom: 18,
+                    zoomControl: true,
+                    preferCanvas: true
+                });
+
+                // Обновляем видимые маркеры без кластеризации при панорамировании/зуме
+                map.on('moveend zoomend', () => {
+                    if (!state.clusteringEnabled && plainMarkerGroup) {
+                        if (plainRenderFrameId) cancelAnimationFrame(plainRenderFrameId);
+                        plainRenderFrameId = requestAnimationFrame(() => {
+                            renderVisiblePlainMarkers();
+                        });
+                    }
+                });
+            }
 
             L.tileLayer('https://tile2.maps.2gis.com/tiles?x={x}&y={y}&z={z}&v=1.1', {
                 maxZoom: 18,
@@ -1275,230 +1339,18 @@
                         });
                     }
                 });
+                clusterGroup.addTo(map);
             } else {
                 clusterGroup = null;
                 state.clusteringEnabled = false;
-            }
-
-            if (state.clusteringEnabled && clusterGroup) {
-                map.addLayer(clusterGroup);
-            } else {
-                map.addLayer(plainMarkerGroup);
-            }
-
-            map.on('moveend zoomend', () => {
-                if (map._popup && map._popup.isOpen()) return;
-                if (!state.clusteringEnabled) renderVisiblePlainMarkers();
-            });
-        }
-
-        function fitAllMarkers() {
-            if (!map) return;
-            const coords = state.kiosks.filter(k => k.hasValidCoords).map(k => [k.lat, k.lng]);
-            if (coords.length > 0) {
-                map.fitBounds(coords, { padding: [36, 36], maxZoom: 14 });
-            }
-        }
-
-        function setFilter(filterKey) {
-            state.currentFilter = filterKey;
-            updateKpiAndFilterCounts();
-            applyFilters();
-        }
-
-        function handleSearchInput(val) {
-            state.searchQuery = (val || '').trim().toLowerCase();
-            const clearBtn = document.getElementById('clearSearchBtn');
-            if (clearBtn) clearBtn.classList.toggle('hidden', !state.searchQuery);
-            applyFilters();
-        }
-
-        function clearSearch() {
-            const input = document.getElementById('searchInput');
-            if (input) input.value = '';
-            handleSearchInput('');
-        }
-
-        function applyFilters() {
-            const q = state.searchQuery;
-            const f = state.currentFilter;
-            state.filteredKiosks = state.kiosks.filter(k => {
-                if (f === 'anomaly') {
-                    if (!k.hasSalesAnomaly) return false;
-                } else if (f === 'attention') {
-                    const hasMonProblems = Boolean(k.problems && k.problems.length > 0);
-                    if (!hasMonProblems && k.status !== 'offline') return false;
-                } else if (f !== 'all' && k.status !== f) {
-                    return false;
-                }
-                if (q) {
-                    const monText = (k.problems || []).join(' ');
-                    const hay = `${k.id} ${k.address} ${k.direction} ${k.truckAccess.label} ${k.levelInfo.displayValue} ${monText}`.toLowerCase();
-                    if (!hay.includes(q)) return false;
-                }
-                return true;
-            });
-            renderMapMarkers();
-            resetAndRenderKioskList();
-        }
-
-        function getAssignedShiftPlanInfo(kioskId) {
-            if (!isAdminMode()) return null;
-            for (let i = 0; i < state.savedShiftPlans.length; i++) {
-                const plan = state.savedShiftPlans[i];
-                if ((plan.kioskIds || []).includes(kioskId)) {
-                    return { planIndex: i + 1, plan };
+                plainMarkerGroup.addTo(map);
+                const label = document.getElementById('clusterLabel');
+                if (label) {
+                    label.textContent = 'ВЫКЛ';
+                    label.className = 'text-[11px] font-bold text-slate-400';
                 }
             }
             return null;
-        }
-
-        function buildMarkerIcon(kiosk) {
-            const meta = STATUS_META[kiosk.status] || STATUS_META.full;
-            const shiftInfo = getAssignedShiftPlanInfo(kiosk.id);
-            let visualFillPercent = kiosk.levelInfo.percent;
-            if (kiosk.status === 'offline') visualFillPercent = 100;
-            else if (kiosk.status === 'critical') visualFillPercent = Math.max(visualFillPercent, 15);
-            else if (kiosk.status === 'low') visualFillPercent = 25;
-            else if (kiosk.status === 'medium') visualFillPercent = 75;
-            else visualFillPercent = Math.max(80, Math.min(100, visualFillPercent));
-
-            const scaledHeight = Math.round(14 + (visualFillPercent / 100) * 72);
-            const showWaterSurface = visualFillPercent > 0 && visualFillPercent < 96 && kiosk.status !== 'offline';
-            const pinBorderColor = shiftInfo ? shiftInfo.plan.color : (kiosk.status === 'critical' ? '#fecaca' : '#ffffff');
-            const plateBadge = shiftInfo ? (shiftInfo.plan.plate || `Р${shiftInfo.planIndex}`) : '';
-
-            return L.divIcon({
-                className: 'aqua-marker-wrapper',
-                iconSize: [32, 32],
-                iconAnchor: [16, 31],
-                popupAnchor: [0, -28],
-                html: `
-                    <div style="position:relative; width:32px; height:32px;">
-                        ${shiftInfo ? `<span class="aqua-trip-tag" style="background:${shiftInfo.plan.color};">${escapeHtml(plateBadge)}</span>` : ''}
-                        <div class="aqua-pin" style="border-color:${pinBorderColor};">
-                            <div class="aqua-pin-upright">
-                                <div class="aqua-pin-water" style="height:${scaledHeight}%; background:${meta.color};">
-                                    ${showWaterSurface ? '<div class="aqua-pin-water-line"></div>' : ''}
-                                </div>
-                                <div class="aqua-pin-content">
-                                    <span class="aqua-pin-id">${escapeHtml(kiosk.id)}</span>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                `
-            });
-        }
-
-        function buildPopupHtml(kiosk) {
-            const meta = STATUS_META[kiosk.status] || STATUS_META.full;
-            const pct = kiosk.levelInfo.percent;
-            const shiftInfo = getAssignedShiftPlanInfo(kiosk.id);
-            const monProblems = kiosk.problems || [];
-            const safeIdArg = String(kiosk.id).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
-
-            const adminControlBlock = isAdminMode() ? `
-                <div class="mt-2.5 pt-2.5 border-t border-slate-100">
-                    <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wide mb-1.5">Управление киоском</div>
-                    <div class="grid grid-cols-4 gap-1.5">
-                        <button onclick="requestKioskCommand('${safeIdArg}', 'FILL_5L')" class="px-1.5 py-1.5 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 font-bold text-[11px] transition">5Л</button>
-                        <button onclick="requestKioskCommand('${safeIdArg}', 'FILL_19L')" class="px-1.5 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white font-bold text-[11px] transition">19Л</button>
-                        <button onclick="requestKioskCommand('${safeIdArg}', 'REBOOT')" class="px-1.5 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 font-bold text-[11px] transition">РЕБУТ</button>
-                        <button onclick="requestKioskCommand('${safeIdArg}', 'LOG_10', true)" class="px-1.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white font-bold text-[11px] transition">ЛОГ</button>
-                    </div>
-                </div>
-            ` : '';
-
-            return `
-                <div class="p-3.5 font-sans">
-                    <div class="flex items-start justify-between gap-2 pr-6">
-                        <div>
-                            <div class="text-[11px] font-bold text-slate-400 uppercase tracking-wide">Водомат №${escapeHtml(kiosk.id)}</div>
-                            <div class="text-sm font-bold text-slate-900 leading-snug mt-0.5">${escapeHtml(kiosk.address)}</div>
-                        </div>
-                    </div>
-
-                    <div class="mt-1.5 flex items-center gap-1.5 flex-wrap text-[10px]">
-                        <span class="px-2 py-0.5 rounded-md ${kiosk.typeBadgeClass} font-bold border">${escapeHtml(kiosk.kioskTypeLabel)}</span>
-                        <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 font-semibold">${escapeHtml(kiosk.direction)}</span>
-                        <span class="px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 font-semibold">Авто: ${escapeHtml(kiosk.truckAccess.label)}</span>
-                        ${kiosk.avrDailyLiters > 0 ? `<span class="px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 font-semibold">AVR: ${kiosk.avrDailyLiters} л/д</span>` : ''}
-                        ${kiosk.soldSinceVisitLiters !== null ? `<span class="px-2 py-0.5 rounded-md ${kiosk.hasSalesAnomaly ? 'bg-red-100 text-red-800 border border-red-300' : 'bg-cyan-50 text-cyan-800'} font-semibold">Продано: ${kiosk.soldSinceVisitLiters} л</span>` : ''}
-                        ${shiftInfo ? `<span class="px-2 py-0.5 rounded-md text-white font-bold" style="background:${shiftInfo.plan.color};">Авто ${escapeHtml(shiftInfo.plan.machineLabel)}</span>` : ''}
-                    </div>
-
-                    <div class="mt-2.5 flex items-center justify-between gap-2">
-                        <span class="inline-flex items-center px-2 py-0.5 rounded-lg text-[11px] font-semibold border ${meta.badgeBg}">
-                            ${escapeHtml(meta.label)}
-                        </span>
-                        <span class="text-sm font-extrabold text-slate-900">${escapeHtml(kiosk.levelInfo.displayValue)}</span>
-                    </div>
-
-                    <div class="mt-2 w-full h-2.5 bg-slate-100 rounded-full overflow-hidden border border-slate-200/70">
-                        <div class="h-full rounded-full" style="width:${pct}%; background:${meta.barColor};"></div>
-                    </div>
-
-                    <div class="mt-2 text-[11px] text-slate-500 flex items-center justify-between">
-                        <span>Дозаправка:</span>
-                        <span class="font-bold text-sky-700">+${kiosk.refillNeedLiters} л</span>
-                    </div>
-
-                    <div class="mt-1 text-[11px] text-slate-500 flex items-center justify-between">
-                        <span>Обновлено:</span>
-                        <span class="font-medium text-slate-700">${escapeHtml(kiosk.timeInfo.formatted)}</span>
-                    </div>
-
-                    ${monProblems.length > 0 ? `
-                        <div class="mt-2 p-2 rounded-xl bg-red-50 border border-red-200 text-[11px] text-red-700 font-semibold space-y-0.5">
-                            ${monProblems.map(p => `<div>${escapeHtml(p)}</div>`).join('')}
-                        </div>
-                    ` : ''}
-
-                    <div class="mt-3 grid grid-cols-2 gap-2">
-                        <button onclick="openYandexRoute(${kiosk.lat}, ${kiosk.lng})" class="px-2.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-950 font-bold text-xs transition text-center shadow-xs">
-                            Яндекс
-                        </button>
-                        <button onclick="open2GisRoute(${kiosk.lat}, ${kiosk.lng})" class="px-2.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition text-center shadow-xs">
-                            2ГИС
-                        </button>
-                    </div>
-                    ${adminControlBlock}
-                </div>
-            `;
-        }
-
-        function renderMapMarkers() {
-            if (!map || !plainMarkerGroup) return;
-            if (plainRenderFrameId) {
-                cancelAnimationFrame(plainRenderFrameId);
-                plainRenderFrameId = null;
-            }
-            if (clusterGroup) clusterGroup.clearLayers();
-            plainMarkerGroup.clearLayers();
-            markersById = {};
-
-            const useClusters = Boolean(state.clusteringEnabled && clusterGroup);
-            const markersToAdd = [];
-            const sourceList = state.filteredKiosks;
-
-            if (useClusters) {
-                for (let i = 0; i < sourceList.length; i++) {
-                    const k = sourceList[i];
-                    if (!k.hasValidCoords) continue;
-                    const marker = L.marker([k.lat, k.lng], {
-                        icon: buildMarkerIcon(k),
-                        kioskStatus: k.status
-                    });
-                    marker.bindPopup(() => buildPopupHtml(k), { maxWidth: 300 });
-                    markersById[k.id] = marker;
-                    markersToAdd.push(marker);
-                }
-                if (typeof clusterGroup.addLayers === 'function') clusterGroup.addLayers(markersToAdd);
-                else markersToAdd.forEach(m => clusterGroup.addLayer(m));
-            } else {
-                renderVisiblePlainMarkers(sourceList);
-            }
         }
 
         function renderVisiblePlainMarkers(explicitSourceList) {
@@ -1517,6 +1369,138 @@
                 marker.bindPopup(() => buildPopupHtml(k), { maxWidth: 300 });
                 markersById[k.id] = marker;
                 plainMarkerGroup.addLayer(marker);
+            }
+        }
+
+        function buildMarkerIcon(kiosk) {
+            const meta = STATUS_META[kiosk.status] || STATUS_META.full;
+            const fillPct = Math.max(0, Math.min(100, kiosk.levelInfo ? kiosk.levelInfo.percent : 0));
+            const shiftInfo = getAssignedShiftPlanInfo(kiosk.id);
+            const tripTag = shiftInfo
+                ? `<span class="aqua-trip-tag" style="background:${shiftInfo.plan.color};">${escapeHtml(shiftInfo.plan.plate || shiftInfo.plan.machineLabel)}</span>`
+                : '';
+
+            const html = `
+                <div class="relative inline-block">
+                    ${tripTag}
+                    <div class="aqua-pin">
+                        <div class="aqua-pin-upright">
+                            <div class="aqua-pin-water" style="height:${fillPct}%; background:${meta.barColor};">
+                                <div class="aqua-pin-water-line"></div>
+                            </div>
+                            <div class="aqua-pin-content">
+                                <span class="aqua-pin-id">${escapeHtml(kiosk.id)}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            return L.divIcon({
+                html,
+                className: 'aqua-marker-wrapper',
+                iconSize: [32, 32],
+                iconAnchor: [16, 32],
+                popupAnchor: [0, -30]
+            });
+        }
+
+        function buildPopupHtml(kiosk) {
+            const meta = STATUS_META[kiosk.status] || STATUS_META.full;
+            const shiftInfo = getAssignedShiftPlanInfo(kiosk.id);
+            const statusText = kiosk.levelInfo && kiosk.levelInfo.isNumeric
+                ? meta.shortLabel
+                : meta.label;
+            const hasCoords = kiosk.hasValidCoords && kiosk.lat != null && kiosk.lng != null;
+            const adminControlsHtml = isAdminMode() ? `
+                <div class="pt-2.5 border-t border-slate-100">
+                    <div class="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider mb-1.5">Управление киоском</div>
+                    <div class="grid grid-cols-4 gap-1.5">
+                        <button onclick="requestKioskCommand('${escapeHtml(kiosk.id)}', 'FILL_5L')" class="py-1.5 rounded-lg border border-sky-200 bg-sky-50 hover:bg-sky-100 text-sky-700 text-[11px] font-extrabold transition">5Л</button>
+                        <button onclick="requestKioskCommand('${escapeHtml(kiosk.id)}', 'FILL_19L')" class="py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-[11px] font-extrabold transition">19Л</button>
+                        <button onclick="requestKioskCommand('${escapeHtml(kiosk.id)}', 'REBOOT')" class="py-1.5 rounded-lg border border-red-200 bg-red-50 hover:bg-red-100 text-red-700 text-[11px] font-extrabold transition">РЕБУТ</button>
+                        <button onclick="requestKioskCommand('${escapeHtml(kiosk.id)}', 'LOG_10', true)" class="py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-extrabold transition">ЛОГ</button>
+                    </div>
+                </div>
+            ` : '';
+
+            return `
+                <div class="p-3.5 space-y-2.5 text-slate-800">
+                    <div class="pr-6">
+                        <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Водомат №${escapeHtml(kiosk.id)}</div>
+                        <div class="text-sm font-extrabold text-slate-900 leading-snug">${escapeHtml(kiosk.address)}</div>
+                    </div>
+
+                    <div class="flex items-center gap-1.5 flex-wrap text-[10px]">
+                        <span class="px-1.5 py-0.5 rounded border font-bold ${kiosk.typeBadgeClass}">${escapeHtml(kiosk.kioskTypeLabel)}</span>
+                        <span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 font-semibold">${escapeHtml(kiosk.direction)}</span>
+                        ${shiftInfo ? `<span class="px-1.5 py-0.5 rounded text-white font-bold" style="background:${shiftInfo.plan.color};">Авто ${escapeHtml(shiftInfo.plan.plate || shiftInfo.plan.machineLabel)}</span>` : ''}
+                    </div>
+
+                    <div class="flex items-center gap-1.5 flex-wrap text-[10px]">
+                        ${kiosk.temp !== null ? `<span class="px-1.5 py-0.5 rounded ${(kiosk.temp <= 3 || kiosk.temp >= 20) ? 'bg-red-100 text-red-700 border border-red-200 font-bold' : 'bg-sky-50 text-sky-700 font-semibold'}">${kiosk.temp}°C</span>` : ''}
+                        ${kiosk.avrDailyLiters > 0 ? `<span class="px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 font-semibold">AVR: ${kiosk.avrDailyLiters} л/д</span>` : ''}
+                        ${kiosk.soldSinceVisitLiters !== null ? `<span class="px-1.5 py-0.5 rounded ${kiosk.hasSalesAnomaly ? 'bg-red-100 text-red-800 border border-red-300' : 'bg-cyan-50 text-cyan-800'} font-semibold">Продано: ${kiosk.soldSinceVisitLiters} л</span>` : ''}
+                    </div>
+
+                    <div class="space-y-1.5 pt-0.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="px-2 py-0.5 rounded-lg border text-[10px] font-bold ${meta.badgeBg}">${escapeHtml(statusText)}</span>
+                            <span class="text-xs font-extrabold text-slate-900">${escapeHtml(kiosk.levelInfo.displayValue)}</span>
+                        </div>
+                        <div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
+                            <div class="h-full rounded-full" style="width:${kiosk.levelInfo.percent}%; background:${meta.barColor};"></div>
+                        </div>
+                    </div>
+
+                    <div class="text-[11px] space-y-1 pt-0.5">
+                        <div class="flex items-center justify-between">
+                            <span class="text-slate-500">Обновлено:</span>
+                            <span class="font-semibold text-slate-700">${escapeHtml(kiosk.timeInfo.formatted)}</span>
+                        </div>
+                    </div>
+
+                    ${hasCoords ? `
+                        <div class="grid grid-cols-2 gap-2 pt-1">
+                            <button onclick="openYandexRoute(${kiosk.lat}, ${kiosk.lng})" class="py-2 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-950 font-extrabold text-xs transition">Яндекс</button>
+                            <button onclick="open2GisRoute(${kiosk.lat}, ${kiosk.lng})" class="py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs transition">2ГИС</button>
+                        </div>
+                    ` : ''}
+
+                    ${adminControlsHtml}
+                </div>
+            `;
+        }
+
+        function renderMapMarkers() {
+            if (!map) return;
+
+            markersById = {};
+            const useCluster = Boolean(state.clusteringEnabled && clusterGroup);
+
+            if (clusterGroup) clusterGroup.clearLayers();
+            if (plainMarkerGroup) plainMarkerGroup.clearLayers();
+
+            if (!useCluster) {
+                renderVisiblePlainMarkers(state.filteredKiosks);
+                return;
+            }
+
+            const batch = [];
+            for (let i = 0; i < state.filteredKiosks.length; i++) {
+                const k = state.filteredKiosks[i];
+                if (!k.hasValidCoords) continue;
+                const marker = L.marker([k.lat, k.lng], {
+                    icon: buildMarkerIcon(k),
+                    kioskStatus: k.status
+                });
+                marker.bindPopup(() => buildPopupHtml(k), { maxWidth: 300 });
+                markersById[k.id] = marker;
+                batch.push(marker);
+            }
+
+            if (batch.length > 0) {
+                clusterGroup.addLayers(batch);
             }
         }
 
@@ -1574,7 +1558,7 @@
                         <div class="mt-1 flex items-center gap-1.5 flex-wrap text-[10px]">
                             <span class="px-1.5 py-0.2 rounded ${k.typeBadgeClass} font-bold border">${escapeHtml(k.kioskTypeLabel)}</span>
                             <span class="px-1.5 py-0.2 rounded bg-slate-100 text-slate-600 font-semibold">${escapeHtml(k.direction)}</span>
-                            <span class="px-1.5 py-0.2 rounded bg-indigo-50 text-indigo-700 font-semibold">Авто: ${escapeHtml(k.truckAccess.label)}</span>
+                            ${k.temp !== null ? `<span class="px-1.5 py-0.2 rounded ${(k.temp <= 3 || k.temp >= 20) ? 'bg-red-100 text-red-700 border border-red-200 font-bold' : 'bg-sky-50 text-sky-700 font-semibold'}">${k.temp}°C</span>` : ''}
                             ${k.avrDailyLiters > 0 ? `<span class="px-1.5 py-0.2 rounded bg-amber-50 text-amber-800 font-semibold">AVR: ${k.avrDailyLiters} л/д</span>` : ''}
                             ${k.soldSinceVisitLiters !== null ? `<span class="px-1.5 py-0.2 rounded ${k.hasSalesAnomaly ? 'bg-red-100 text-red-800 border border-red-300' : 'bg-cyan-50 text-cyan-800'} font-semibold">Продано: ${k.soldSinceVisitLiters} л</span>` : ''}
                             ${shiftInfo ? `<span class="px-1.5 py-0.2 rounded text-white font-bold" style="background:${shiftInfo.plan.color};">Авто ${escapeHtml(shiftInfo.plan.plate || shiftInfo.plan.machineLabel)}</span>` : ''}
@@ -1606,7 +1590,7 @@
             }
             if (window.innerWidth < 1024) toggleMobileSheet(false);
             const marker = markersById[id];
-            if (state.clusteringEnabled && clusterGroup && marker) {
+            if (state.clusteringEnabled && clusterGroup && map.hasLayer(clusterGroup) && marker) {
                 clusterGroup.zoomToShowLayer(marker, () => marker.openPopup());
             } else {
                 map.setView([kiosk.lat, kiosk.lng], Math.max(map.getZoom(), 15), { animate: true });
@@ -1785,14 +1769,14 @@
             const cap = capacity || DEFAULT_TANK_CAPACITY;
             if (TEXT_LEVEL_PERCENT[upper] !== undefined) {
                 const pct = TEXT_LEVEL_PERCENT[upper];
-                return { percent: pct, liters: Math.round((pct / 100) * cap), displayValue: `${upper} (${pct}%)`, markerSubLabel: upper };
+                return { percent: pct, liters: Math.round((pct / 100) * cap), displayValue: `${upper} (${pct}%)`, markerSubLabel: upper, isNumeric: false };
             }
             const num = parseFloat(str.replace(',', '.').replace(/[^\d.-]/g, ''));
             if (!isNaN(num)) {
                 const pct = Math.max(0, Math.min(100, Math.round((num / cap) * 100)));
-                return { percent: pct, liters: Math.round(num), displayValue: `${Math.round(num)} л (${pct}%)`, markerSubLabel: `${Math.round(num)}л` };
+                return { percent: pct, liters: Math.round(num), displayValue: `${Math.round(num)} л (${pct}%)`, markerSubLabel: `${Math.round(num)}л`, isNumeric: true };
             }
-            return { percent: 0, liters: 0, displayValue: str || '—', markerSubLabel: '—' };
+            return { percent: 0, liters: 0, displayValue: str || '—', markerSubLabel: '—', isNumeric: false };
         }
 
         function evaluateUpdateTime(timeRaw, dateRaw) {
@@ -1816,6 +1800,73 @@
             const updatedAt = new Date(year, month, day, hours, mins);
             const diffMin = Math.round((Date.now() - updatedAt.getTime()) / 60000);
             return { isOffline: !isNaN(diffMin) && diffMin > OFFLINE_THRESHOLD_MINUTES, minutesAgo: isNaN(diffMin) ? 0 : diffMin, formatted: [dStr, tStr].filter(Boolean).join(' ') || '—' };
+        }
+
+        function getAssignedShiftPlanInfo(kioskId) {
+            if (!Array.isArray(state.savedShiftPlans)) return null;
+            for (let i = 0; i < state.savedShiftPlans.length; i++) {
+                const plan = state.savedShiftPlans[i];
+                if (plan.kioskIds && plan.kioskIds.includes(kioskId)) {
+                    return { plan, planIndex: i + 1 };
+                }
+            }
+            return null;
+        }
+
+        function setFilter(filterKey) {
+            state.currentFilter = filterKey || 'all';
+            updateKpiAndFilterCounts();
+            applyFilters();
+        }
+
+        function handleSearchInput(val) {
+            state.searchQuery = String(val || '').trim();
+            const clearBtn = document.getElementById('clearSearchBtn');
+            if (clearBtn) clearBtn.classList.toggle('hidden', state.searchQuery.length === 0);
+            applyFilters();
+        }
+
+        function clearSearch() {
+            const input = document.getElementById('searchInput');
+            if (input) input.value = '';
+            handleSearchInput('');
+        }
+
+        function applyFilters() {
+            const q = (state.searchQuery || '').toLowerCase();
+            const f = state.currentFilter || 'all';
+
+            state.filteredKiosks = state.kiosks.filter(k => {
+                if (f === 'attention') {
+                    if (!((k.problems && k.problems.length > 0) || k.status === 'offline')) return false;
+                } else if (f === 'anomaly') {
+                    if (!k.hasSalesAnomaly) return false;
+                } else if (f === 'critical') {
+                    if (k.status !== 'critical') return false;
+                } else if (f === 'low') {
+                    if (k.status !== 'low') return false;
+                } else if (f === 'offline') {
+                    if (k.status !== 'offline') return false;
+                }
+
+                if (q) {
+                    const haystack = `${k.id} ${k.address} ${k.direction}`.toLowerCase();
+                    if (!haystack.includes(q)) return false;
+                }
+                return true;
+            });
+
+            renderMapMarkers();
+            resetAndRenderKioskList();
+        }
+
+        function fitAllMarkers() {
+            if (!map) return;
+            const source = state.filteredKiosks.length > 0 ? state.filteredKiosks : state.kiosks;
+            const coords = source.filter(k => k.hasValidCoords).map(k => [k.lat, k.lng]);
+            if (coords.length > 0) {
+                map.fitBounds(coords, { padding: [36, 36], maxZoom: 14 });
+            }
         }
 
         function updateKpiAndFilterCounts() {
@@ -1872,7 +1923,7 @@
             const idxAuto = findCol(['авто', 'машин', 'тоннаж']);
             const idxAvr = findCol(['avr', 'средн', 'расход']);
             let idxSold = findCol(['продан', 'посещен', 'счетчик', 'счётчик']);
-            const idxTemp = findCol(['темп']);
+            let idxTemp = findCol(['темп', 'temp', '°c', 't°']);
             const idxErr = findCol(['ошиб', 'err']);
             const idxTasks = findCol(['задач']);
             const idxLat = findCol(['широт', 'lat']);
@@ -1881,6 +1932,16 @@
             if (idxType === -1 && headers.length > 4) {
                 const usedForType = new Set([idxId, idxAddr, idxLevel, idxTime, idxDate, idxExcl, idxDir, idxAuto, idxAvr, idxSold, idxTemp, idxErr, idxTasks, idxLat, idxLng]);
                 if (!usedForType.has(4)) idxType = 4;
+            }
+            if (idxExcl === -1 && headers.length > 7) {
+                const usedCols = new Set([idxId, idxAddr, idxLevel, idxTime, idxDate, idxDir, idxAuto, idxAvr, idxSold, idxTemp, idxErr, idxTasks, idxLat, idxLng]);
+                if (!usedCols.has(7)) idxExcl = 7;
+            }
+            if (idxSold === -1 && headers.length > 16) {
+                idxSold = 16;
+            }
+            if (idxTemp === -1 && headers.length > 13) {
+                idxTemp = 13; // Колонка N (A=0 ... N=13)
             }
             if (idxExcl === -1 && headers.length > 7) {
                 const usedCols = new Set([idxId, idxAddr, idxLevel, idxTime, idxDate, idxDir, idxAuto, idxAvr, idxSold, idxTemp, idxErr, idxTasks, idxLat, idxLng]);
@@ -1928,57 +1989,203 @@
                 const expectedSold = Math.max(0, tankCapacity - levelInfo.liters);
                 const hasSalesAnomaly = soldSinceVisitLiters !== null && Math.abs(soldSinceVisitLiters - expectedSold) > (tankCapacity * 0.20);
 
+                let temp = null;
                 const problems = [];
                 if (idxTemp !== -1 && row[idxTemp] !== undefined && row[idxTemp] !== '') {
-                    const t = parseFloat(String(row[idxTemp]).replace(',', '.'));
-                    if (!isNaN(t) && (t <= 3 || t >= 20)) problems.push(`Темп: ${t}°C`);
+                    const t = parseFloat(String(row[idxTemp]).trim().replace(',', '.').replace(/[^\d.-]/g, ''));
+                    if (!isNaN(t)) {
+                        temp = t;
+                        if (t <= 3 || t >= 20) problems.push(`Темп: ${t}°C`);
+                    }
                 }
                 if (idxErr !== -1 && row[idxErr]) {
-                    const errCode = String(row[idxErr]).replace(/\*/g, '').trim();
-                    if (/^\d{4}$/.test(errCode) && errCode !== '0000' && errCode !== '0001' && errCode !== '0200') problems.push(`ERR: ${errCode}`);
+                    const errStr = String(row[idxErr]).trim();
+                    const cleanedErr = errStr.replace(/[*0\s\-_]/g, '').toLowerCase();
+                    if (cleanedErr && cleanedErr !== '1' && cleanedErr !== 'нет' && cleanedErr !== 'no' && cleanedErr !== 'ok' && cleanedErr !== 'none') {
+                        problems.push(`Ошибка: ${errStr}`);
+                    }
                 }
-                if (idxTasks !== -1 && row[idxTasks]) {
-                    const taskTxt = String(row[idxTasks]).trim();
-                    if (taskTxt) problems.push(`📋 ${taskTxt}`);
+                if (idxTasks !== -1 && row[idxTasks] && String(row[idxTasks]).trim()) {
+                    problems.push(`📋 ${String(row[idxTasks]).trim()}`);
                 }
 
                 let status = 'full';
                 if (timeInfo.isOffline) status = 'offline';
-                else if (levelInfo.liters < 200 || levelInfo.percent <= 5) status = 'critical';
+                else if (levelInfo.liters < 200 || levelInfo.percent === 0) status = 'critical';
                 else if (levelInfo.percent < 40) status = 'low';
                 else if (levelInfo.percent < 80) status = 'medium';
-
-                const lat = idxLat !== -1 ? parseFloat(String(row[idxLat] || '').replace(',', '.')) : NaN;
-                const lng = idxLng !== -1 ? parseFloat(String(row[idxLng] || '').replace(',', '.')) : NaN;
-                const hasValidCoords = !isNaN(lat) && !isNaN(lng) && lat !== 0 && lng !== 0;
-
-                if (!hasValidCoords) {
-                    unmatched.push({ id, address, level: levelInfo.displayValue, reason: 'Не заполнены Широта/Долгота' });
-                }
 
                 const targetLiters = Math.round(tankCapacity * TARGET_FILL_RATIO);
                 const refillNeedLiters = Math.max(0, targetLiters - levelInfo.liters);
 
+                const latRaw = idxLat !== -1 ? parseFloat(String(row[idxLat] || '').replace(',', '.')) : NaN;
+                const lngRaw = idxLng !== -1 ? parseFloat(String(row[idxLng] || '').replace(',', '.')) : NaN;
+                const hasValidCoords = !isNaN(latRaw) && !isNaN(lngRaw) && Math.abs(latRaw) > 0.1 && Math.abs(lngRaw) > 0.1;
+
+                if (!hasValidCoords) {
+                    unmatched.push({
+                        id,
+                        address,
+                        level: levelInfo.displayValue,
+                        reason: 'Не заполнены координаты'
+                    });
+                }
+
                 kiosks.push({
                     id, address, tankCapacity, kioskTypeLabel, typeBadgeClass, direction, truckAccess,
-                    avrDailyLiters, soldSinceVisitLiters, hasSalesAnomaly, levelInfo, timeInfo, problems, status,
-                    lat: hasValidCoords ? lat : null, lng: hasValidCoords ? lng : null, hasValidCoords, refillNeedLiters
+                    avrDailyLiters, soldSinceVisitLiters, hasSalesAnomaly, temp, levelInfo, timeInfo, problems, status,
+                    lat: hasValidCoords ? latRaw : null, lng: hasValidCoords ? lngRaw : null, hasValidCoords, refillNeedLiters
                 });
             }
 
             state.unmatchedSheetList = unmatched;
-            const dbgCountEl = document.getElementById('debugUnmatchedCount');
-            if (dbgCountEl) dbgCountEl.textContent = String(unmatched.length);
+            const debugCountEl = document.getElementById('debugUnmatchedCount');
+            if (debugCountEl) debugCountEl.textContent = String(unmatched.length);
+            const debugHeaderBtn = document.getElementById('debugHeaderBtn');
+            if (debugHeaderBtn) {
+                const showDebug = isAdminMode() && unmatched.length > 0;
+                debugHeaderBtn.classList.toggle('hidden', !showDebug);
+                debugHeaderBtn.classList.toggle('inline-flex', showDebug);
+            }
+
             return kiosks;
+        }
+
+        async function fetchGoogleSheetData(isSilent = false) {
+            const refreshIcon = document.getElementById('refreshIcon');
+            if (refreshIcon) refreshIcon.classList.add('animate-spin-fast');
+
+            const fetchCsvWithFallback = (sheetId) => new Promise((resolve, reject) => {
+                const endpoints = [
+                    `https://docs.google.com/spreadsheets/d/${sheetId}/export?format=csv&t=${Date.now()}`,
+                    `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:csv&t=${Date.now()}`
+                ];
+
+                (async () => {
+                    let sawHtmlAuth = false;
+                    let lastHttpStatus = null;
+
+                    for (const url of endpoints) {
+                        try {
+                            const controller = new AbortController();
+                            const timeoutId = setTimeout(() => controller.abort(), 12000);
+                            const resp = await fetch(url, { signal: controller.signal, cache: 'no-store' });
+                            clearTimeout(timeoutId);
+                            lastHttpStatus = resp.status;
+                            if (!resp.ok) continue;
+                            const text = await resp.text();
+                            if (!text) continue;
+                            if (/^\s*<!doctype html>/i.test(text) || /<html[\s>]/i.test(text)) {
+                                sawHtmlAuth = true;
+                                continue;
+                            }
+                            resolve(text);
+                            return;
+                        } catch (e) {}
+                    }
+
+                    // JSONP fallback для обхода CORS при открытии из iframe / локального файла
+                    const cbName = `__aquaGvizCb_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+                    const script = document.createElement('script');
+                    let settled = false;
+
+                    const cleanup = () => {
+                        if (window[cbName]) delete window[cbName];
+                        if (script.parentNode) script.parentNode.removeChild(script);
+                    };
+
+                    const timer = setTimeout(() => {
+                        if (settled) return;
+                        settled = true;
+                        cleanup();
+                        const reason = sawHtmlAuth
+                            ? 'Таблица закрыта (требуется доступ по ссылке)'
+                            : (lastHttpStatus ? `HTTP ${lastHttpStatus}` : 'Таймаут или блокировка сети/CORS');
+                        reject(new Error(reason));
+                    }, 12000);
+
+                    window[cbName] = (payload) => {
+                        if (settled) return;
+                        settled = true;
+                        clearTimeout(timer);
+                        cleanup();
+                        try {
+                            const table = payload && payload.table;
+                            if (!table) {
+                                throw new Error(sawHtmlAuth ? 'Таблица закрыта (требуется доступ по ссылке)' : 'Пустой ответ Google Таблицы');
+                            }
+                            const cols = (table.cols || []).map(c => c.label || c.id || '');
+                            const rows = (table.rows || []).map(r =>
+                                (r.c || []).map(cell => {
+                                    if (!cell) return '';
+                                    if (cell.f !== undefined && cell.f !== null) return String(cell.f);
+                                    return cell.v !== undefined && cell.v !== null ? String(cell.v) : '';
+                                })
+                            );
+                            const escapeCsv = (val) => {
+                                const s = String(val == null ? '' : val);
+                                return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+                            };
+                            const csvLines = [cols.map(escapeCsv).join(',')];
+                            rows.forEach(r => csvLines.push(r.map(escapeCsv).join(',')));
+                            resolve(csvLines.join('\n'));
+                        } catch (e) {
+                            reject(e);
+                        }
+                    };
+
+                    script.onerror = () => {
+                        if (settled) return;
+                        settled = true;
+                        clearTimeout(timer);
+                        cleanup();
+                        const reason = sawHtmlAuth
+                            ? 'Таблица закрыта (требуется доступ по ссылке)'
+                            : (lastHttpStatus ? `HTTP ${lastHttpStatus}` : 'Ошибка сети/CORS при загрузке таблицы');
+                        reject(new Error(reason));
+                    };
+
+                    script.src = `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=responseHandler:${cbName}&t=${Date.now()}`;
+                    document.body.appendChild(script);
+                })();
+            });
+
+            try {
+                const sheetId = extractSheetId(state.sheetUrl);
+                if (!sheetId) throw new Error('Некорректная ссылка на Google Таблицу');
+                const csvText = await fetchCsvWithFallback(sheetId);
+                const rows = parseCsvRows(csvText);
+                const parsedKiosks = processSheetRows(rows);
+                if (parsedKiosks.length === 0) throw new Error('Таблица пуста или не распознана');
+
+                state.kiosks = parsedKiosks;
+                state.isDemoMode = false;
+                updateSourceBadge(true, state.kiosks.length);
+                updateLastSyncTime();
+                updateKpiAndFilterCounts();
+                applyFilters();
+                if (!state.hasFittedInitialBounds) {
+                    fitAllMarkers();
+                    state.hasFittedInitialBounds = true;
+                }
+                if (!isSilent) showToast(`Загружено киосков: ${state.kiosks.length}`, 'success');
+            } catch (err) {
+                console.warn('Ошибка загрузки Google Таблицы:', err);
+                if (state.kiosks.length === 0) loadDemoData();
+                if (!isSilent) showToast(`Не удалось загрузить таблицу (${err.message || 'ошибка'}) — показаны демо-данные`, 'warning');
+            } finally {
+                if (refreshIcon) refreshIcon.classList.remove('animate-spin-fast');
+            }
         }
 
         function loadDemoData() {
             state.isDemoMode = true;
+            state.unmatchedSheetList = [];
             state.kiosks = [
                 {
                     id: '101', address: 'ул. Революционная, 52', tankCapacity: 2000, kioskTypeLabel: '2000',
                     typeBadgeClass: 'bg-orange-100 text-orange-800 border-orange-200', direction: 'Автозаводский',
-                    truckAccess: { label: 'Все', maxTonnage: 10 }, avrDailyLiters: 420, soldSinceVisitLiters: 1800, hasSalesAnomaly: false,
+                    truckAccess: { label: 'Все', maxTonnage: 10 }, avrDailyLiters: 420, soldSinceVisitLiters: 1800, hasSalesAnomaly: false, temp: 12,
                     levelInfo: { percent: 8, liters: 160, displayValue: '160 л (8%)', markerSubLabel: '160л' },
                     timeInfo: { isOffline: false, minutesAgo: 5, formatted: formatOffsetDateTime(5) },
                     problems: [], status: 'critical', lat: 53.518, lng: 49.289, hasValidCoords: true, refillNeedLiters: 1740
@@ -1986,65 +2193,27 @@
                 {
                     id: '102', address: 'ул. Ленина, 90', tankCapacity: 1500, kioskTypeLabel: '1500 КРУГ',
                     typeBadgeClass: 'bg-sky-100 text-sky-800 border-sky-200', direction: 'Центральный',
-                    truckAccess: { label: '4-5', maxTonnage: 5 }, avrDailyLiters: 310, soldSinceVisitLiters: 200, hasSalesAnomaly: true,
+                    truckAccess: { label: '4-5', maxTonnage: 5 }, avrDailyLiters: 310, soldSinceVisitLiters: 200, hasSalesAnomaly: true, temp: 2,
                     levelInfo: { percent: 25, liters: 500, displayValue: 'LOW (25%)', markerSubLabel: 'LOW' },
                     timeInfo: { isOffline: false, minutesAgo: 12, formatted: formatOffsetDateTime(12) },
-                    problems: ['📋 Проверить купюроприёмник'], status: 'low', lat: 53.512, lng: 49.412, hasValidCoords: true, refillNeedLiters: 925
+                    problems: ['Темп: 2°C', '📋 Проверить купюроприёмник'], status: 'low', lat: 53.512, lng: 49.412, hasValidCoords: true, refillNeedLiters: 925
                 },
                 {
                     id: '103', address: 'ул. Матросова, 14', tankCapacity: 3000, kioskTypeLabel: '3000',
                     typeBadgeClass: 'bg-emerald-100 text-emerald-800 border-emerald-200', direction: 'Комсомольский',
-                    truckAccess: { label: 'Все', maxTonnage: 10 }, avrDailyLiters: 250, soldSinceVisitLiters: 1250, hasSalesAnomaly: false,
+                    truckAccess: { label: 'Все', maxTonnage: 10 }, avrDailyLiters: 250, soldSinceVisitLiters: 1250, hasSalesAnomaly: false, temp: 15,
                     levelInfo: { percent: 85, liters: 1700, displayValue: '1700 л (85%)', markerSubLabel: '1700л' },
                     timeInfo: { isOffline: true, minutesAgo: 95, formatted: formatOffsetDateTime(95) },
                     problems: ['Связь: 95 мин'], status: 'offline', lat: 53.479, lng: 49.482, hasValidCoords: true, refillNeedLiters: 1150
                 }
             ];
-            state.unmatchedSheetList = [];
             updateSourceBadge(false, state.kiosks.length);
             updateLastSyncTime();
             updateKpiAndFilterCounts();
             applyFilters();
-        }
-
-        async function fetchGoogleSheetData(isSilent = false) {
-            const refreshIcon = document.getElementById('refreshIcon') || document.querySelector('#btnRefresh svg');
-            if (!isSilent && refreshIcon) refreshIcon.classList.add('animate-spin-fast');
-            const controller = new AbortController();
-            const timeoutId = setTimeout(() => controller.abort(), 15000);
-            try {
-                const sheetId = extractSheetId(state.sheetUrl);
-                if (!sheetId) throw new Error('Некорректная ссылка на Google Таблицу');
-                const csvUrl = `https://docs.google.com/spreadsheets/d/${sheetId}/export?format=csv&t=${Date.now()}`;
-                const resp = await fetch(csvUrl, { signal: controller.signal });
-                if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-                const csvText = await resp.text();
-                const rows = parseCsvRows(csvText);
-                const parsedKiosks = processSheetRows(rows);
-                if (parsedKiosks.length === 0) throw new Error('В таблице не найдено активных киосков');
-                state.kiosks = parsedKiosks;
-                state.isDemoMode = false;
-                updateSourceBadge(true, state.kiosks.length);
-                updateLastSyncTime();
-                updateKpiAndFilterCounts();
-                applyFilters();
-                applyUserRoleUI();
-                if (!state.hasFittedInitialBounds && map) {
-                    const coords = state.kiosks.filter(k => k.hasValidCoords).map(k => [k.lat, k.lng]);
-                    if (coords.length > 0) {
-                        map.fitBounds(coords, { padding: [36, 36], maxZoom: 14 });
-                        state.hasFittedInitialBounds = true;
-                    }
-                }
-                if (!isSilent) showToast(`Загружено киосков: ${state.kiosks.length}`, 'success');
-            } catch (err) {
-                console.warn('Ошибка загрузки Google Таблицы:', err);
-                if (state.kiosks.length === 0) loadDemoData();
-                if (!isSilent) showToast('Не удалось загрузить таблицу — показаны локальные данные', 'warning');
-            } finally {
-                clearTimeout(timeoutId);
-                const iconEl = document.getElementById('refreshIcon') || document.querySelector('#btnRefresh svg');
-                if (iconEl) iconEl.classList.remove('animate-spin-fast');
+            if (!state.hasFittedInitialBounds) {
+                fitAllMarkers();
+                state.hasFittedInitialBounds = true;
             }
         }
 
@@ -2185,12 +2354,34 @@
             }).join('');
         }
 
+        function renderTripDirections(sortedDirs) {
+            const container = document.getElementById('tripDirectionsContainer');
+            if (!container) return;
+            if (!sortedDirs || sortedDirs.length === 0) {
+                container.innerHTML = '<span class="text-xs text-slate-400">Нет доступных направлений для выбранного авто</span>';
+                return;
+            }
+            container.innerHTML = sortedDirs.map(d => {
+                const isActive = state.tripPlanner.selectedDirections.includes(d.name);
+                const safeDirArg = String(d.name).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+                return `
+                    <button onclick="toggleTripDirection('${safeDirArg}')" class="px-2.5 py-1.5 rounded-xl text-[11px] font-semibold border transition flex items-center gap-1.5 ${isActive ? 'bg-sky-600 text-white border-sky-600' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-100'}">
+                        <span class="px-1.5 py-0.2 rounded-full text-[10px] ${isActive ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-600'}">${d.count}</span>
+                        ${d.criticalCount > 0 ? `<span class="px-1.5 py-0.2 rounded-full text-[10px] font-bold ${isActive ? 'bg-red-500 text-white' : 'bg-red-100 text-red-700'}">${d.criticalCount} пуст.</span>` : ''}
+                        ${d.lowCount > 0 ? `<span class="px-1.5 py-0.2 rounded-full text-[10px] font-bold ${isActive ? 'bg-amber-400 text-slate-900' : 'bg-amber-100 text-amber-800'}">${d.lowCount} низк.</span>` : ''}
+                    </button>
+                `;
+            }).join('');
+        }
+
         function autoBuildTripDraft(keepManualDirections = false) {
             const vehicle = getVehicleById(state.tripPlanner.selectedVehicleId);
             const reservedIds = getReservedKioskIdsByOtherPlans(state.tripPlanner.editingPlanId);
             const eligibleKiosks = state.kiosks.filter(k =>
-                !reservedIds.has(k.id) && !isKioskDoNotRefill(k) &&
-                k.refillNeedLiters >= MIN_REFILL_LITERS && isKioskAccessibleForVehicle(k, vehicle)
+                !reservedIds.has(k.id) &&
+                !isKioskDoNotRefill(k) &&
+                k.refillNeedLiters >= MIN_REFILL_LITERS &&
+                isKioskAccessibleForVehicle(k, vehicle)
             );
 
             const dirStats = {};
@@ -2233,14 +2424,18 @@
                 if (current && current.refillNeedLiters <= vehicle.capacityLiters) {
                     chosenKiosks.push(current);
                     while (remaining.length > 0) {
-                        let bestIdx = -1, bestScore = Infinity;
+                        let bestIdx = -1;
+                        let bestScore = Infinity;
                         for (let i = 0; i < remaining.length; i++) {
                             const cand = remaining[i];
                             if (cand.refillNeedLiters > vehicle.capacityLiters) continue;
                             if (groupKiosksIntoRuns([...chosenKiosks, cand], vehicle.capacityLiters).length > maxRuns) continue;
                             const dist = calcDistanceKm(current.lat, current.lng, cand.lat, cand.lng);
                             const score = dist - (calcKioskUrgencyIndex(cand) * 0.05);
-                            if (score < bestScore) { bestScore = score; bestIdx = i; }
+                            if (score < bestScore) {
+                                bestScore = score;
+                                bestIdx = i;
+                            }
                         }
                         if (bestIdx === -1) break;
                         current = remaining.splice(bestIdx, 1)[0];
@@ -2250,42 +2445,25 @@
             }
 
             state.tripPlanner.selectedKioskIds = chosenKiosks.map(k => k.id);
+
             renderTruckSelector();
             renderTripDirections(sortedDirs);
             renderTripDraftSummaryAndList();
         }
 
-        function renderTripDirections(sortedDirs) {
-            const container = document.getElementById('tripDirectionsContainer');
-            if (!container) return;
-            if (!sortedDirs || sortedDirs.length === 0) {
-                container.innerHTML = '<span class="text-xs text-slate-400">Нет доступных направлений для выбранного авто</span>';
-                return;
-            }
-            container.innerHTML = sortedDirs.map(d => {
-                const isActive = state.tripPlanner.selectedDirections.includes(d.name);
-                return `
-                    <button onclick="toggleTripDirection('${escapeHtml(d.name)}')" class="px-2.5 py-1.5 rounded-xl text-[11px] font-semibold border transition flex items-center gap-1.5 ${isActive ? 'bg-sky-600 text-white border-sky-600' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-100'}">
-                        <span>${escapeHtml(d.name)}</span>
-                        <span class="px-1.5 py-0.2 rounded-full text-[10px] ${isActive ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-600'}">${d.count}</span>
-                        ${d.criticalCount > 0 ? `<span class="px-1.5 py-0.2 rounded-full text-[10px] font-bold ${isActive ? 'bg-red-500 text-white' : 'bg-red-100 text-red-700'}">${d.criticalCount} пуст.</span>` : ''}
-                        ${d.lowCount > 0 ? `<span class="px-1.5 py-0.2 rounded-full text-[10px] font-bold ${isActive ? 'bg-amber-400 text-slate-900' : 'bg-amber-100 text-amber-800'}">${d.lowCount} низк.</span>` : ''}
-                    </button>
-                `;
-            }).join('');
-        }
-
         function groupKiosksIntoRuns(kiosksList, vehicleCapacity) {
             const runs = [];
             let currentRun = { runNumber: 1, kiosks: [], liters: 0 };
-            kiosksList.forEach(k => {
-                if (currentRun.kiosks.length > 0 && currentRun.liters + k.refillNeedLiters > vehicleCapacity) {
+            for (let i = 0; i < kiosksList.length; i++) {
+                const k = kiosksList[i];
+                const need = Math.max(0, k.refillNeedLiters || 0);
+                if (currentRun.kiosks.length > 0 && currentRun.liters + need > vehicleCapacity) {
                     runs.push(currentRun);
                     currentRun = { runNumber: runs.length + 1, kiosks: [], liters: 0 };
                 }
                 currentRun.kiosks.push(k);
-                currentRun.liters += k.refillNeedLiters;
-            });
+                currentRun.liters += need;
+            }
             if (currentRun.kiosks.length > 0) runs.push(currentRun);
             return runs;
         }
@@ -2294,15 +2472,21 @@
             const vehicle = getVehicleById(state.tripPlanner.selectedVehicleId);
             const maxTotalLiters = vehicle.capacityLiters * state.tripPlanner.runsCount;
             const selectedSet = new Set(state.tripPlanner.selectedKioskIds);
-            const selectedKiosks = state.tripPlanner.selectedKioskIds.map(id => state.kiosks.find(k => k.id === id)).filter(Boolean);
-            const totalLiters = selectedKiosks.reduce((sum, k) => sum + k.refillNeedLiters, 0);
+            const selectedKiosks = state.tripPlanner.selectedKioskIds
+                .map(id => state.kiosks.find(k => k.id === id))
+                .filter(Boolean);
+            const totalLiters = selectedKiosks.reduce((sum, k) => sum + (k.refillNeedLiters || 0), 0);
 
             const vehiclePlans = state.savedShiftPlans.filter(p => p.vehicleId === vehicle.id);
-            const editingIndexInVehicle = state.tripPlanner.editingPlanId ? vehiclePlans.findIndex(p => p.id === state.tripPlanner.editingPlanId) : -1;
+            const editingIndexInVehicle = state.tripPlanner.editingPlanId
+                ? vehiclePlans.findIndex(p => p.id === state.tripPlanner.editingPlanId)
+                : -1;
             const existingVehiclePlansCount = vehiclePlans.filter(p => p.id !== state.tripPlanner.editingPlanId).length;
 
             const runs = groupKiosksIntoRuns(selectedKiosks, vehicle.capacityLiters).map((r, idx) => {
-                let prevLat = WELL_LOCATION.lat, prevLng = WELL_LOCATION.lng, runKm = 0;
+                let prevLat = WELL_LOCATION.lat;
+                let prevLng = WELL_LOCATION.lng;
+                let runKm = 0;
                 r.kiosks.forEach(k => {
                     if (k.hasValidCoords) {
                         runKm += calcDistanceKm(prevLat, prevLng, k.lat, k.lng);
@@ -2311,7 +2495,9 @@
                     }
                 });
                 runKm += calcDistanceKm(prevLat, prevLng, WELL_LOCATION.lat, WELL_LOCATION.lng);
-                const runNumber = (editingIndexInVehicle !== -1 && idx === 0) ? (editingIndexInVehicle + 1) : (existingVehiclePlansCount + idx + 1);
+                const runNumber = (editingIndexInVehicle !== -1 && idx === 0)
+                    ? (editingIndexInVehicle + 1)
+                    : (existingVehiclePlansCount + idx + 1);
                 return { ...r, runNumber, totalKm: Math.round(runKm * 10) / 10 };
             });
 
@@ -2323,7 +2509,10 @@
 
             if (stopsEl) stopsEl.textContent = `Выездов: ${runs.length} • Точек: ${selectedKiosks.length}`;
             if (volEl) volEl.textContent = `${totalLiters.toLocaleString('ru-RU')} / ${maxTotalLiters.toLocaleString('ru-RU')} л`;
-            if (barEl) barEl.style.width = `${maxTotalLiters > 0 ? Math.min(100, Math.round((totalLiters / maxTotalLiters) * 100)) : 0}%`;
+            if (barEl) {
+                const pct = maxTotalLiters > 0 ? Math.min(100, Math.round((totalLiters / maxTotalLiters) * 100)) : 0;
+                barEl.style.width = `${pct}%`;
+            }
 
             if (runsEl) {
                 runsEl.innerHTML = runs.length === 0
@@ -2332,7 +2521,7 @@
                         <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex items-start justify-between gap-2">
                             <div class="min-w-0">
                                 <div class="text-xs font-extrabold text-slate-900">Выезд №${r.runNumber} (${r.totalKm} км)</div>
-                                <div class="text-[11px] text-slate-500">${r.kiosks.map(k => `№${k.id}`).join(', ')}</div>
+                                <div class="text-[11px] text-slate-500">${r.kiosks.map(k => `№${escapeHtml(k.id)}`).join(', ')}</div>
                                 ${renderDirectionBadgesHtml(r.kiosks.map(k => k.direction || 'Без направления'))}
                             </div>
                             <span class="px-2 py-0.5 rounded-lg bg-sky-100 text-sky-800 text-[11px] font-bold shrink-0">${r.liters.toLocaleString('ru-RU')} л</span>
@@ -2364,7 +2553,9 @@
                 } else {
                     listEl.innerHTML = candidateKiosks.map(k => {
                         const isChecked = selectedSet.has(k.id);
-                        const distKm = k.hasValidCoords ? formatDistanceKm(calcDistanceKm(WELL_LOCATION.lat, WELL_LOCATION.lng, k.lat, k.lng)) : 'нет коорд.';
+                        const distKm = k.hasValidCoords
+                            ? formatDistanceKm(calcDistanceKm(WELL_LOCATION.lat, WELL_LOCATION.lng, k.lat, k.lng))
+                            : 'нет коорд.';
                         return `
                             <label class="flex items-center justify-between gap-3 p-3 hover:bg-slate-50 cursor-pointer transition ${isChecked ? 'bg-sky-50/50' : ''}">
                                 <div class="flex items-start gap-2.5 min-w-0">
@@ -2393,17 +2584,23 @@
 
         function saveCurrentDraftToShift() {
             const vehicle = getVehicleById(state.tripPlanner.selectedVehicleId);
-            const selectedKiosks = state.tripPlanner.selectedKioskIds.map(id => state.kiosks.find(k => k.id === id)).filter(Boolean);
+            const selectedKiosks = state.tripPlanner.selectedKioskIds
+                .map(id => state.kiosks.find(k => k.id === id))
+                .filter(Boolean);
             if (selectedKiosks.length === 0) {
                 showToast('Выберите хотя бы один киоск для сохранения рейса', 'warning');
                 return;
             }
             const runs = groupKiosksIntoRuns(selectedKiosks, vehicle.capacityLiters);
             const editingId = state.tripPlanner.editingPlanId;
-            if (editingId) state.savedShiftPlans = state.savedShiftPlans.filter(p => p.id !== editingId);
+            if (editingId) {
+                state.savedShiftPlans = state.savedShiftPlans.filter(p => p.id !== editingId);
+            }
 
             const newPlans = runs.map((run, idx) => {
-                let prevLat = WELL_LOCATION.lat, prevLng = WELL_LOCATION.lng, runKm = 0;
+                let prevLat = WELL_LOCATION.lat;
+                let prevLng = WELL_LOCATION.lng;
+                let runKm = 0;
                 run.kiosks.forEach(k => {
                     if (k.hasValidCoords) {
                         runKm += calcDistanceKm(prevLat, prevLng, k.lat, k.lng);
@@ -2432,6 +2629,112 @@
             renderMapMarkers();
             resetAndRenderKioskList();
             showToast(editingId ? `Рейс авто ${vehicle.label} обновлён` : `Сохранено выездов для авто ${vehicle.label}: ${newPlans.length}`, 'success');
+        }
+
+        function editSavedShiftPlan(planId) {
+            const plan = state.savedShiftPlans.find(p => p.id === planId);
+            if (!plan) return;
+            state.tripPlanner.editingPlanId = plan.id;
+            state.tripPlanner.selectedVehicleId = plan.vehicleId || '567';
+            state.tripPlanner.runsCount = 1;
+            state.tripPlanner.selectedKioskIds = [...(plan.kioskIds || [])];
+            const planDirs = Array.from(new Set(
+                (plan.kioskIds || [])
+                    .map(id => state.kiosks.find(item => item.id === id))
+                    .filter(Boolean)
+                    .map(k => k.direction || 'Без направления')
+            ));
+            if (planDirs.length > 0) state.tripPlanner.selectedDirections = planDirs;
+
+            const badge = document.getElementById('editorModeBadge');
+            const cancelBtn = document.getElementById('btnCancelEditTrip');
+            if (badge) badge.textContent = 'Редактирование рейса';
+            if (cancelBtn) cancelBtn.classList.remove('hidden');
+            document.querySelectorAll('.btn-save-trip-label').forEach(el => { el.textContent = 'Обновить рейс'; });
+
+            const vehicle = getVehicleById(state.tripPlanner.selectedVehicleId);
+            const reservedIds = getReservedKioskIdsByOtherPlans(plan.id);
+            const eligibleKiosks = state.kiosks.filter(k =>
+                !reservedIds.has(k.id) &&
+                !isKioskDoNotRefill(k) &&
+                k.refillNeedLiters >= MIN_REFILL_LITERS &&
+                isKioskAccessibleForVehicle(k, vehicle)
+            );
+
+            const dirStats = {};
+            eligibleKiosks.forEach(k => {
+                const d = k.direction || 'Без направления';
+                if (!dirStats[d]) dirStats[d] = { name: d, count: 0, criticalCount: 0, lowCount: 0, urgencySum: 0, maxUrgency: 0, avrSum: 0, distSum: 0, distCount: 0 };
+                const u = calcKioskUrgencyIndex(k);
+                dirStats[d].count++;
+                if (k.status === 'critical') dirStats[d].criticalCount++;
+                if (k.status === 'low') dirStats[d].lowCount++;
+                dirStats[d].urgencySum += u;
+                if (u > dirStats[d].maxUrgency) dirStats[d].maxUrgency = u;
+                dirStats[d].avrSum += (k.avrDailyLiters || 0);
+                if (k.hasValidCoords) {
+                    dirStats[d].distSum += calcDistanceKm(WELL_LOCATION.lat, WELL_LOCATION.lng, k.lat, k.lng);
+                    dirStats[d].distCount++;
+                }
+            });
+
+            const sortedDirs = Object.values(dirStats).map(d => {
+                const avgUrgency = d.count > 0 ? (d.urgencySum / d.count) : 0;
+                const avgAvr = d.count > 0 ? (d.avrSum / d.count) : 0;
+                const avgDist = d.distCount > 0 ? (d.distSum / d.distCount) : 20;
+                d.priorityScore = (d.criticalCount * 120) + (d.lowCount * 50) + (d.maxUrgency * 1.5) + avgUrgency + (avgAvr / 15) - (avgDist * 1.5);
+                return d;
+            }).sort((a, b) => b.priorityScore - a.priorityScore);
+
+            renderTruckSelector();
+            renderTripDirections(sortedDirs);
+            renderTripDraftSummaryAndList();
+            showToast(`Редактирование рейса авто ${plan.machineLabel}`, 'info');
+        }
+
+        function reassignSavedShiftPlan(planId, newVehicleId) {
+            const plan = state.savedShiftPlans.find(p => p.id === planId);
+            if (!plan) return;
+            const newVehicle = getVehicleById(newVehicleId);
+            plan.vehicleId = newVehicle.id;
+            plan.plate = newVehicle.plate;
+            plan.machineLabel = newVehicle.label;
+            plan.color = newVehicle.color;
+
+            const hasIncompatibleKiosk = (plan.kioskIds || []).some(id => {
+                const k = state.kiosks.find(item => item.id === id);
+                return k && !isKioskAccessibleForVehicle(k, newVehicle);
+            });
+            const exceedsCapacity = (plan.totalLiters || 0) > newVehicle.capacityLiters;
+            persistSavedShiftPlans();
+            renderSavedShiftPlans();
+            renderTruckSelector();
+            renderMapMarkers();
+            resetAndRenderKioskList();
+
+            if (hasIncompatibleKiosk || exceedsCapacity) {
+                showToast(`Авто ${newVehicle.label}: требуется корректировка точек`, 'warning');
+                editSavedShiftPlan(plan.id);
+            } else {
+                showToast(`Рейс переназначен на авто ${newVehicle.label}`, 'success');
+            }
+        }
+
+        function deleteSavedShiftPlan(planId) {
+            state.savedShiftPlans = state.savedShiftPlans.filter(p => p.id !== planId);
+            persistSavedShiftPlans();
+            renderSavedShiftPlans();
+            autoBuildTripDraft();
+        }
+
+        function clearAllSavedShiftPlans() {
+            state.savedShiftPlans = [];
+            state.savedShiftPlansBackup = null;
+            persistSavedShiftPlans();
+            renderSavedShiftPlans();
+            updateUndoRedistributeButton();
+            autoBuildTripDraft();
+            showToast('Смена очищена', 'info');
         }
 
         function canRedistributeShiftPlans() {
@@ -2522,106 +2825,10 @@
         }
 
         function updateUndoRedistributeButton() {
-            const btn = document.getElementById('btnUndoRedistribute');
-            if (btn) btn.classList.toggle('hidden', !state.savedShiftPlansBackup);
+            const undoBtn = document.getElementById('btnUndoRedistribute');
+            if (undoBtn) undoBtn.classList.toggle('hidden', !state.savedShiftPlansBackup);
             const redBtn = document.getElementById('btnRedistributeShiftPlans');
             if (redBtn) redBtn.classList.toggle('hidden', !canRedistributeShiftPlans());
-        }
-
-        function editSavedShiftPlan(planId) {
-            const plan = state.savedShiftPlans.find(p => p.id === planId);
-            if (!plan) return;
-            state.tripPlanner.editingPlanId = plan.id;
-            state.tripPlanner.selectedVehicleId = plan.vehicleId || '567';
-            state.tripPlanner.runsCount = 1;
-            state.tripPlanner.selectedKioskIds = [...(plan.kioskIds || [])];
-            const planDirs = Array.from(new Set((plan.kioskIds || []).map(id => state.kiosks.find(k => k.id === id)).filter(Boolean).map(k => k.direction || 'Без направления')));
-            if (planDirs.length > 0) state.tripPlanner.selectedDirections = planDirs;
-
-            const badge = document.getElementById('editorModeBadge');
-            const cancelBtn = document.getElementById('btnCancelEditTrip');
-            if (badge) badge.textContent = 'Редактирование рейса';
-            if (cancelBtn) cancelBtn.classList.remove('hidden');
-            document.querySelectorAll('.btn-save-trip-label').forEach(el => { el.textContent = 'Обновить рейс'; });
-
-            const vehicle = getVehicleById(state.tripPlanner.selectedVehicleId);
-            const reservedIds = getReservedKioskIdsByOtherPlans(plan.id);
-            const eligibleKiosks = state.kiosks.filter(k => !reservedIds.has(k.id) && !isKioskDoNotRefill(k) && k.refillNeedLiters >= MIN_REFILL_LITERS && isKioskAccessibleForVehicle(k, vehicle));
-
-            const dirStats = {};
-            eligibleKiosks.forEach(k => {
-                const d = k.direction || 'Без направления';
-                if (!dirStats[d]) dirStats[d] = { name: d, count: 0, criticalCount: 0, lowCount: 0, urgencySum: 0, maxUrgency: 0, avrSum: 0, distSum: 0, distCount: 0 };
-                const u = calcKioskUrgencyIndex(k);
-                dirStats[d].count++;
-                if (k.status === 'critical') dirStats[d].criticalCount++;
-                if (k.status === 'low') dirStats[d].lowCount++;
-                dirStats[d].urgencySum += u;
-                if (u > dirStats[d].maxUrgency) dirStats[d].maxUrgency = u;
-                dirStats[d].avrSum += (k.avrDailyLiters || 0);
-                if (k.hasValidCoords) {
-                    dirStats[d].distSum += calcDistanceKm(WELL_LOCATION.lat, WELL_LOCATION.lng, k.lat, k.lng);
-                    dirStats[d].distCount++;
-                }
-            });
-
-            const sortedDirs = Object.values(dirStats).map(d => {
-                const avgUrgency = d.count > 0 ? (d.urgencySum / d.count) : 0;
-                const avgAvr = d.count > 0 ? (d.avrSum / d.count) : 0;
-                const avgDist = d.distCount > 0 ? (d.distSum / d.distCount) : 20;
-                d.priorityScore = (d.criticalCount * 120) + (d.lowCount * 50) + (d.maxUrgency * 1.5) + avgUrgency + (avgAvr / 15) - (avgDist * 1.5);
-                return d;
-            }).sort((a, b) => b.priorityScore - a.priorityScore);
-
-            renderTruckSelector();
-            renderTripDirections(sortedDirs);
-            renderTripDraftSummaryAndList();
-            showToast(`Редактирование рейса авто ${plan.machineLabel}`, 'info');
-        }
-
-        function reassignSavedShiftPlan(planId, newVehicleId) {
-            const plan = state.savedShiftPlans.find(p => p.id === planId);
-            if (!plan) return;
-            const newVehicle = getVehicleById(newVehicleId);
-            plan.vehicleId = newVehicle.id;
-            plan.plate = newVehicle.plate;
-            plan.machineLabel = newVehicle.label;
-            plan.color = newVehicle.color;
-
-            const hasIncompatibleKiosk = (plan.kioskIds || []).some(id => {
-                const k = state.kiosks.find(item => item.id === id);
-                return k && !isKioskAccessibleForVehicle(k, newVehicle);
-            });
-            const exceedsCapacity = (plan.totalLiters || 0) > newVehicle.capacityLiters;
-            persistSavedShiftPlans();
-            renderSavedShiftPlans();
-            renderTruckSelector();
-            renderMapMarkers();
-            resetAndRenderKioskList();
-
-            if (hasIncompatibleKiosk || exceedsCapacity) {
-                showToast(`Авто ${newVehicle.label}: требуется корректировка точек`, 'warning');
-                editSavedShiftPlan(plan.id);
-            } else {
-                showToast(`Рейс переназначен на авто ${newVehicle.label}`, 'success');
-            }
-        }
-
-        function deleteSavedShiftPlan(planId) {
-            state.savedShiftPlans = state.savedShiftPlans.filter(p => p.id !== planId);
-            persistSavedShiftPlans();
-            renderSavedShiftPlans();
-            autoBuildTripDraft();
-        }
-
-        function clearAllSavedShiftPlans() {
-            state.savedShiftPlans = [];
-            state.savedShiftPlansBackup = null;
-            persistSavedShiftPlans();
-            renderSavedShiftPlans();
-            updateUndoRedistributeButton();
-            autoBuildTripDraft();
-            showToast('Смена очищена', 'info');
         }
 
         function renderSavedShiftPlans() {
@@ -2729,10 +2936,18 @@
         }
 
         function openYandexRoute(lat, lng) {
+            if (lat == null || lng == null || isNaN(lat) || isNaN(lng)) {
+                showToast('У этого киоска не указаны координаты', 'warning');
+                return;
+            }
             window.open(`https://yandex.ru/maps/?rtext=~${lat},${lng}&rtt=auto`, '_blank');
         }
 
         function open2GisRoute(lat, lng) {
+            if (lat == null || lng == null || isNaN(lat) || isNaN(lng)) {
+                showToast('У этого киоска не указаны координаты', 'warning');
+                return;
+            }
             window.open(`https://2gis.ru/togliatti/directions/points/%7C${lng}%2C${lat}`, '_blank');
         }
 
@@ -2824,7 +3039,7 @@
                     const codeText = String(parsedJson.CODE || '').trim();
                     const lines = ansText ? ansText.split(/\r?\n/).filter(Boolean) : [];
                     const logRows = lines.map(line => {
-                        const m = line.match(/^\[\d+\]\s+(\d{2}\.\d{2}\.\d{2})\s+(\d{2}:\d{2})\s+(\d+)\s*r\s+(\d+)\s*l\s+(.+)$/i);
+                        const m = line.trim().match(/^\[\d+\]\s+(\d{2}\.\d{2}\.\d{2})\s+(\d{2}:\d{2})\s+(\d+)\s*r\s+(\d+)\s*l\s+(.+)$/i);
                         if (!m) return null;
                         const payRaw = m[5].trim();
                         const isCard = /CARD/i.test(payRaw);
@@ -2918,6 +3133,7 @@
             initMap();
             initMobileSheetTouchGestures();
             applyUserRoleUI();
+            toggleMapLegend(false);
             updateSavedShiftHeaderBadge();
             toggleMobileSheet(false);
             setupAutoRefreshTimer();
