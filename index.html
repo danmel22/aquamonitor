@@ -18,7 +18,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-    <!-- Tailwind CSS -->
+    <!-- Tailwind CSS (для продакшена рекомендуется предсобранный CSS без CDN) -->
     <script src="https://cdn.tailwindcss.com"></script>
 
     <!-- Иконки Lucide -->
@@ -417,6 +417,17 @@
         <main class="flex-1 relative w-full h-full order-1 lg:order-2">
             <div id="map" class="w-full h-full z-10"></div>
 
+            <div id="mapFallbackBanner" class="hidden absolute inset-0 z-30 bg-slate-100 flex items-center justify-center p-6">
+                <div class="bg-white border border-slate-200 rounded-2xl shadow-lg p-5 max-w-sm text-center space-y-3">
+                    <div class="w-11 h-11 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center mx-auto border border-amber-200">
+                        <i data-lucide="wifi-off" class="w-5 h-5"></i>
+                    </div>
+                    <h2 class="text-sm font-extrabold text-slate-900">Карта временно недоступна</h2>
+                    <p class="text-xs text-slate-500">Не удалось загрузить библиотеку Leaflet с CDN. Список киосков и фильтры продолжают работать.</p>
+                    <button onclick="retryInitMap()" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold transition">Повторить загрузку карты</button>
+                </div>
+            </div>
+
             <div class="absolute top-3 left-14 z-20 flex items-center gap-2">
                 <button onclick="fitAllMarkers()" class="bg-white/95 backdrop-blur-xs hover:bg-white active:scale-95 text-slate-700 px-3 py-2 rounded-xl shadow-md border border-slate-200 text-xs font-semibold flex items-center gap-1.5 transition" title="Показать все водоматы на экране">
                     <i data-lucide="maximize-2" class="w-3.5 h-3.5 text-sky-600"></i>
@@ -779,6 +790,7 @@
         const TARGET_FILL_RATIO = 0.95;
         const MIN_REFILL_LITERS = 400;
         const LIST_BATCH_SIZE = 40;
+        const SHEET_CACHE_TTL_MS = 25000;
 
         const WELL_LOCATION = { name: 'Скважина (Точка старта)', address: 'Скважина', lat: 53.5233, lng: 49.394703 };
         const FLEET_VEHICLES = [
@@ -830,6 +842,7 @@
             kioskProxyUrl: localStorage.getItem(STORAGE_KEYS.KIOSK_PROXY_URL) || '',
             refreshIntervalSec: parseInt(localStorage.getItem(STORAGE_KEYS.REFRESH_SEC) || '60', 10),
             refreshTimerId: null,
+            pendingRefreshWhileHidden: false,
             userRole: initialRole,
             isRoleLockedByUrl,
             mobileSheetExpanded: false,
@@ -850,7 +863,52 @@
             tripPlanner: { editingPlanId: null, selectedVehicleId: '567', runsCount: 1, selectedDirections: [], selectedKioskIds: [] }
         };
 
-        let map = null, clusterGroup = null, plainMarkerGroup = null, attentionMarkerGroup = null, markersById = {}, plainRenderFrameId = null, userLocationMarker = null, userLocationCircle = null;
+        let map = null, tileLayer = null, clusterGroup = null, plainMarkerGroup = null, attentionMarkerGroup = null;
+        let markersById = {}, markerSignaturesById = {}, markerLayerModeById = {};
+        let plainRenderFrameId = null, userLocationMarker = null, userLocationCircle = null;
+        let cachedStatsKey = '', cachedStatsResult = null;
+        let sheetParseCache = { key: '', timestamp: 0, kiosks: null, unmatched: null };
+        let assignedShiftMapCache = null;
+
+        function hashString(str) {
+            let h = 2166136261;
+            for (let i = 0; i < str.length; i++) {
+                h ^= str.charCodeAt(i);
+                h = Math.imul(h, 16777619);
+            }
+            return (h >>> 0).toString(36);
+        }
+
+        function invalidateAssignedShiftCache() {
+            assignedShiftMapCache = null;
+        }
+
+        function getAssignedShiftMap() {
+            if (assignedShiftMapCache) return assignedShiftMapCache;
+            const mapObj = new Map();
+            for (let i = 0; i < state.savedShiftPlans.length; i++) {
+                const plan = state.savedShiftPlans[i];
+                const ids = plan.kioskIds || [];
+                for (let j = 0; j < ids.length; j++) {
+                    if (!mapObj.has(ids[j])) {
+                        mapObj.set(ids[j], { plan, planIndex: i + 1 });
+                    }
+                }
+            }
+            assignedShiftMapCache = mapObj;
+            return mapObj;
+        }
+
+        function getKioskMarkerSignature(kiosk) {
+            const shiftInfo = getAssignedShiftPlanInfo(kiosk.id);
+            const shiftTag = shiftInfo ? `${shiftInfo.plan.plate || shiftInfo.plan.machineLabel}:${shiftInfo.plan.color}` : '';
+            const attn = isKioskNeedsAttention(kiosk) ? '1' : '0';
+            const pct = kiosk.levelInfo ? kiosk.levelInfo.percent : 0;
+            const disp = kiosk.levelInfo ? kiosk.levelInfo.displayValue : '';
+            const upd = kiosk.timeInfo ? kiosk.timeInfo.formatted : '';
+            const probs = kiosk.problems ? kiosk.problems.join('|') : '';
+            return `${kiosk.lat}|${kiosk.lng}|${kiosk.status}|${pct}|${disp}|${upd}|${shiftTag}|${attn}|${kiosk.temp}|${kiosk.soldSinceVisitLiters}|${probs}|${isAdminMode() ? 'A' : 'D'}`;
+        }
 
         function locateUser() {
             if (!map || !navigator.geolocation) return showToast('Геолокация не поддерживается', 'error');
@@ -1070,23 +1128,65 @@
             setTimeout(() => { if (map) map.invalidateSize(); }, 300);
         }
 
+        function cleanupMapInstance() {
+            if (plainRenderFrameId) {
+                cancelAnimationFrame(plainRenderFrameId);
+                plainRenderFrameId = null;
+            }
+            markersById = {};
+            markerSignaturesById = {};
+            markerLayerModeById = {};
+            userLocationMarker = null;
+            userLocationCircle = null;
+            if (clusterGroup) {
+                clusterGroup.clearLayers();
+                clusterGroup = null;
+            }
+            if (plainMarkerGroup) {
+                plainMarkerGroup.clearLayers();
+                plainMarkerGroup = null;
+            }
+            if (attentionMarkerGroup) {
+                attentionMarkerGroup.clearLayers();
+                attentionMarkerGroup = null;
+            }
+            if (tileLayer && map && map.hasLayer(tileLayer)) {
+                map.removeLayer(tileLayer);
+            }
+            tileLayer = null;
+            if (map) {
+                map.off();
+                map.remove();
+                map = null;
+            }
+        }
+
         function initMap() {
             const mapEl = document.getElementById('map');
-            if (!mapEl || typeof L === 'undefined') return null;
-            if (!map) {
-                map = L.map(mapEl, { center: [53.516, 49.30], zoom: 12, minZoom: 3, maxZoom: 18, zoomControl: true, preferCanvas: true });
-                // Отдельный pane для проблемных/офлайн-киосков, чтобы они отображались поверх кластеров.
-                const attentionPane = map.createPane('attentionMarkerPane');
-                attentionPane.style.zIndex = '650';
-                attentionPane.style.pointerEvents = 'auto';
-                map.on('moveend zoomend', () => {
-                    if (!state.clusteringEnabled && plainMarkerGroup) {
-                        if (plainRenderFrameId) cancelAnimationFrame(plainRenderFrameId);
-                        plainRenderFrameId = requestAnimationFrame(() => renderVisiblePlainMarkers());
-                    }
-                });
+            const fallbackEl = document.getElementById('mapFallbackBanner');
+            if (!mapEl) return null;
+            if (typeof L === 'undefined' || typeof L.map !== 'function') {
+                if (fallbackEl) fallbackEl.classList.remove('hidden');
+                return null;
             }
-            L.tileLayer('https://tile2.maps.2gis.com/tiles?x={x}&y={y}&z={z}&v=1.1', { maxZoom: 18, subdomains: ['0', '1', '2', '3'], attribution: '&copy; 2ГИС' }).addTo(map);
+            if (fallbackEl) fallbackEl.classList.add('hidden');
+
+            if (map) {
+                cleanupMapInstance();
+            }
+
+            map = L.map(mapEl, { center: [53.516, 49.30], zoom: 12, minZoom: 3, maxZoom: 18, zoomControl: true, preferCanvas: true });
+            const attentionPane = map.createPane('attentionMarkerPane');
+            attentionPane.style.zIndex = '650';
+            attentionPane.style.pointerEvents = 'auto';
+            map.on('moveend zoomend', () => {
+                if (!state.clusteringEnabled && plainMarkerGroup) {
+                    if (plainRenderFrameId) cancelAnimationFrame(plainRenderFrameId);
+                    plainRenderFrameId = requestAnimationFrame(() => renderVisiblePlainMarkers());
+                }
+            });
+
+            tileLayer = L.tileLayer('https://tile2.maps.2gis.com/tiles?x={x}&y={y}&z={z}&v=1.1', { maxZoom: 18, subdomains: ['0', '1', '2', '3'], attribution: '&copy; 2ГИС' }).addTo(map);
             plainMarkerGroup = L.layerGroup();
             attentionMarkerGroup = L.layerGroup().addTo(map);
             if (typeof L.markerClusterGroup === 'function') {
@@ -1110,33 +1210,93 @@
                 state.clusteringEnabled = false;
                 plainMarkerGroup.addTo(map);
             }
-            return null;
+            return map;
+        }
+
+        function retryInitMap() {
+            if (typeof L === 'undefined') {
+                const script = document.createElement('script');
+                script.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
+                script.onload = () => {
+                    initMap();
+                    if (state.kiosks.length) {
+                        renderMapMarkers();
+                        fitAllMarkers();
+                    }
+                    if (window.lucide) window.lucide.createIcons();
+                };
+                script.onerror = () => showToast('CDN Leaflet всё ещё недоступен', 'error');
+                document.head.appendChild(script);
+                return;
+            }
+            initMap();
+            if (state.kiosks.length) {
+                renderMapMarkers();
+                fitAllMarkers();
+            }
         }
 
         function renderVisiblePlainMarkers(explicitSourceList) {
             if (!map || !plainMarkerGroup) return;
             const sourceList = explicitSourceList || state.filteredKiosks;
             const bounds = map.getBounds().pad(0.25);
-            plainMarkerGroup.clearLayers();
-            if (attentionMarkerGroup) attentionMarkerGroup.clearLayers();
-            markersById = {};
+            const targetIds = new Set();
+            const toAddPlain = [];
+            const toAddAttention = [];
+
             for (let i = 0; i < sourceList.length; i++) {
                 const k = sourceList[i];
                 if (!k.hasValidCoords || !bounds.contains([k.lat, k.lng])) continue;
+                targetIds.add(k.id);
                 const isAttention = isKioskNeedsAttention(k);
-                const marker = L.marker([k.lat, k.lng], {
-                    icon: buildMarkerIcon(k),
-                    kioskStatus: k.status,
-                    pane: isAttention ? 'attentionMarkerPane' : 'markerPane',
-                    zIndexOffset: isAttention ? 500 : 0
-                });
-                marker.bindPopup(() => buildPopupHtml(k), { maxWidth: 300 });
-                markersById[k.id] = marker;
-                if (isAttention && attentionMarkerGroup) {
-                    attentionMarkerGroup.addLayer(marker);
+                const mode = isAttention ? 'attention' : 'plain';
+                const sig = getKioskMarkerSignature(k);
+                const existing = markersById[k.id];
+
+                if (existing && markerLayerModeById[k.id] === mode) {
+                    existing.setLatLng([k.lat, k.lng]);
+                    if (markerSignaturesById[k.id] !== sig) {
+                        existing.setIcon(buildMarkerIcon(k));
+                        existing.options.kioskStatus = k.status;
+                        markerSignaturesById[k.id] = sig;
+                    }
                 } else {
-                    plainMarkerGroup.addLayer(marker);
+                    if (existing) {
+                        if (markerLayerModeById[k.id] === 'attention' && attentionMarkerGroup) attentionMarkerGroup.removeLayer(existing);
+                        else plainMarkerGroup.removeLayer(existing);
+                    }
+                    const marker = L.marker([k.lat, k.lng], {
+                        icon: buildMarkerIcon(k),
+                        kioskStatus: k.status,
+                        pane: isAttention ? 'attentionMarkerPane' : 'markerPane',
+                        zIndexOffset: isAttention ? 500 : 0
+                    });
+                    marker.bindPopup(() => buildPopupHtml(k), { maxWidth: 300 });
+                    markersById[k.id] = marker;
+                    markerSignaturesById[k.id] = sig;
+                    markerLayerModeById[k.id] = mode;
+                    if (isAttention) toAddAttention.push(marker);
+                    else toAddPlain.push(marker);
                 }
+            }
+
+            Object.keys(markersById).forEach((id) => {
+                if (!targetIds.has(id)) {
+                    const m = markersById[id];
+                    if (markerLayerModeById[id] === 'attention' && attentionMarkerGroup) attentionMarkerGroup.removeLayer(m);
+                    else plainMarkerGroup.removeLayer(m);
+                    delete markersById[id];
+                    delete markerSignaturesById[id];
+                    delete markerLayerModeById[id];
+                }
+            });
+
+            if (toAddPlain.length && plainMarkerGroup.addLayers) plainMarkerGroup.addLayers(toAddPlain);
+            else toAddPlain.forEach(m => plainMarkerGroup.addLayer(m));
+
+            if (toAddAttention.length && attentionMarkerGroup) {
+                if (attentionMarkerGroup.addLayers) attentionMarkerGroup.addLayers(toAddAttention);
+                else toAddAttention.forEach(m => attentionMarkerGroup.addLayer(m));
             }
         }
 
@@ -1225,32 +1385,74 @@
 
         function renderMapMarkers() {
             if (!map) return;
-            markersById = {};
             const useCluster = Boolean(state.clusteringEnabled && clusterGroup);
-            if (clusterGroup) clusterGroup.clearLayers();
-            if (plainMarkerGroup) plainMarkerGroup.clearLayers();
-            if (attentionMarkerGroup) attentionMarkerGroup.clearLayers();
             if (!useCluster) return renderVisiblePlainMarkers(state.filteredKiosks);
-            const batch = [];
+
+            const targetIds = new Set();
+            const clusterBatchAdd = [];
+            const clusterBatchRemove = [];
+            const attentionBatchAdd = [];
+
             for (let i = 0; i < state.filteredKiosks.length; i++) {
                 const k = state.filteredKiosks[i];
                 if (!k.hasValidCoords) continue;
+                targetIds.add(k.id);
                 const isAttention = isKioskNeedsAttention(k);
-                const marker = L.marker([k.lat, k.lng], {
-                    icon: buildMarkerIcon(k),
-                    kioskStatus: k.status,
-                    pane: isAttention ? 'attentionMarkerPane' : 'markerPane',
-                    zIndexOffset: isAttention ? 500 : 0
-                });
-                marker.bindPopup(() => buildPopupHtml(k), { maxWidth: 300 });
-                markersById[k.id] = marker;
-                if (isAttention && attentionMarkerGroup) {
-                    attentionMarkerGroup.addLayer(marker);
+                const mode = isAttention ? 'attention' : 'cluster';
+                const sig = getKioskMarkerSignature(k);
+                const existing = markersById[k.id];
+
+                if (existing && markerLayerModeById[k.id] === mode) {
+                    existing.setLatLng([k.lat, k.lng]);
+                    if (markerSignaturesById[k.id] !== sig) {
+                        existing.setIcon(buildMarkerIcon(k));
+                        existing.options.kioskStatus = k.status;
+                        markerSignaturesById[k.id] = sig;
+                        if (mode === 'cluster' && clusterGroup.refreshClusters) {
+                            clusterGroup.refreshClusters(existing);
+                        }
+                    }
                 } else {
-                    batch.push(marker);
+                    if (existing) {
+                        if (markerLayerModeById[k.id] === 'attention' && attentionMarkerGroup) attentionMarkerGroup.removeLayer(existing);
+                        else clusterBatchRemove.push(existing);
+                    }
+                    const marker = L.marker([k.lat, k.lng], {
+                        icon: buildMarkerIcon(k),
+                        kioskStatus: k.status,
+                        pane: isAttention ? 'attentionMarkerPane' : 'markerPane',
+                        zIndexOffset: isAttention ? 500 : 0
+                    });
+                    marker.bindPopup(() => buildPopupHtml(k), { maxWidth: 300 });
+                    markersById[k.id] = marker;
+                    markerSignaturesById[k.id] = sig;
+                    markerLayerModeById[k.id] = mode;
+                    if (isAttention) attentionBatchAdd.push(marker);
+                    else clusterBatchAdd.push(marker);
                 }
             }
-            if (batch.length > 0) clusterGroup.addLayers(batch);
+
+            Object.keys(markersById).forEach((id) => {
+                if (!targetIds.has(id)) {
+                    const m = markersById[id];
+                    if (markerLayerModeById[id] === 'attention' && attentionMarkerGroup) attentionMarkerGroup.removeLayer(m);
+                    else clusterBatchRemove.push(m);
+                    delete markersById[id];
+                    delete markerSignaturesById[id];
+                    delete markerLayerModeById[id];
+                }
+            });
+
+            if (clusterBatchRemove.length && clusterGroup.removeLayers) clusterGroup.removeLayers(clusterBatchRemove);
+            else clusterBatchRemove.forEach(m => clusterGroup.removeLayer(m));
+
+            if (clusterBatchAdd.length && clusterGroup.addLayers) clusterGroup.addLayers(clusterBatchAdd);
+            else clusterBatchAdd.forEach(m => clusterGroup.addLayer(m));
+
+            if (attentionBatchAdd.length && attentionMarkerGroup) {
+                if (attentionMarkerGroup.addLayers) attentionMarkerGroup.addLayers(attentionBatchAdd);
+                else attentionBatchAdd.forEach(m => attentionMarkerGroup.addLayer(m));
+            }
         }
 
         function resetAndRenderKioskList() {
@@ -1343,6 +1545,7 @@
             const proxyVal = (document.getElementById('kioskProxyUrlInput')?.value || '').trim();
             if (!urlVal) return showToast('Укажите ссылку на Google Таблицу', 'error');
             state.sheetUrl = urlVal; state.kioskProxyUrl = proxyVal; state.refreshIntervalSec = isNaN(secVal) ? 60 : secVal; state.hasFittedInitialBounds = false;
+            sheetParseCache.timestamp = 0;
             localStorage.setItem(STORAGE_KEYS.SHEET_URL, state.sheetUrl);
             localStorage.setItem(STORAGE_KEYS.KIOSK_PROXY_URL, state.kioskProxyUrl);
             localStorage.setItem(STORAGE_KEYS.REFRESH_SEC, String(state.refreshIntervalSec));
@@ -1350,7 +1553,15 @@
         }
         function setupAutoRefreshTimer() {
             if (state.refreshTimerId) clearInterval(state.refreshTimerId);
-            if (state.refreshIntervalSec > 0) state.refreshTimerId = setInterval(() => fetchGoogleSheetData(true), state.refreshIntervalSec * 1000);
+            if (state.refreshIntervalSec > 0) {
+                state.refreshTimerId = setInterval(() => {
+                    if (document.hidden) {
+                        state.pendingRefreshWhileHidden = true;
+                        return;
+                    }
+                    fetchGoogleSheetData(true);
+                }, state.refreshIntervalSec * 1000);
+            }
         }
 
         function openDebugModal() { document.getElementById('debugSearchInput').value = ''; renderDebugTable(''); openModal('debugModal'); }
@@ -1437,10 +1648,7 @@
             return { isOffline: !isNaN(diffMin) && diffMin > OFFLINE_THRESHOLD_MINUTES, minutesAgo: isNaN(diffMin) ? 0 : diffMin, formatted: [dStr, tStr].filter(Boolean).join(' ') || '—' };
         }
         function getAssignedShiftPlanInfo(kioskId) {
-            for (let i = 0; i < state.savedShiftPlans.length; i++) {
-                if (state.savedShiftPlans[i].kioskIds?.includes(kioskId)) return { plan: state.savedShiftPlans[i], planIndex: i + 1 };
-            }
-            return null;
+            return getAssignedShiftMap().get(kioskId) || null;
         }
         function setFilter(filterKey) { state.currentFilter = filterKey || 'all'; updateKpiAndFilterCounts(); applyFilters(); }
         function handleSearchInput(val) { state.searchQuery = String(val || '').trim(); document.getElementById('clearSearchBtn')?.classList.toggle('hidden', !state.searchQuery.length); applyFilters(); }
@@ -1463,18 +1671,29 @@
             const coords = source.filter(k => k.hasValidCoords).map(k => [k.lat, k.lng]);
             if (coords.length > 0) map.fitBounds(coords, { padding: [36, 36], maxZoom: 14 });
         }
-        function updateKpiAndFilterCounts() {
+        function computeKioskStats() {
+            const key = state.kiosks.map(k => `${k.id}:${k.status}:${k.levelInfo?.percent ?? 0}:${k.hasSalesAnomaly ? 1 : 0}:${k.problems?.length ?? 0}`).join('|');
+            if (key === cachedStatsKey && cachedStatsResult) return cachedStatsResult;
             const total = state.kiosks.length;
             let attentionCount = 0, criticalCount = 0, lowCount = 0, offlineCount = 0, anomalyCount = 0, sumPct = 0;
-            state.kiosks.forEach(k => {
+            for (let i = 0; i < total; i++) {
+                const k = state.kiosks[i];
                 sumPct += k.levelInfo.percent;
                 if (k.status === 'critical') criticalCount++;
                 if (k.status === 'low') lowCount++;
                 if (k.status === 'offline') offlineCount++;
                 if (k.hasSalesAnomaly) anomalyCount++;
                 if ((k.problems?.length > 0) || k.status === 'offline') attentionCount++;
-            });
+            }
             const avgPct = total > 0 ? Math.round(sumPct / total) : 0;
+            cachedStatsKey = key;
+            cachedStatsResult = { total, attentionCount, criticalCount, lowCount, offlineCount, anomalyCount, avgPct };
+            return cachedStatsResult;
+        }
+
+        function updateKpiAndFilterCounts() {
+            const stats = computeKioskStats();
+            const { total, attentionCount, criticalCount, lowCount, offlineCount, anomalyCount, avgPct } = stats;
             document.getElementById('statTotal').textContent = String(total);
             document.getElementById('statAttention').textContent = String(attentionCount);
             document.getElementById('statAvgLevel').textContent = `${avgPct}%`;
@@ -1553,10 +1772,28 @@
             const refreshIcon = document.getElementById('refreshIcon'); if (refreshIcon) refreshIcon.classList.add('animate-spin-fast');
             try {
                 const sheetId = extractSheetId(state.sheetUrl); if (!sheetId) throw new Error('Некорректная ссылка на Google Таблицу');
-                const resp = await fetch(`https://docs.google.com/spreadsheets/d/${sheetId}/export?format=csv&t=${Date.now()}`, { cache: 'no-store' });
+                const cacheKey = `${sheetId}`;
+                const now = Date.now();
+                if (isSilent && sheetParseCache.key === cacheKey && sheetParseCache.kiosks && (now - sheetParseCache.timestamp) < SHEET_CACHE_TTL_MS) {
+                    state.kiosks = sheetParseCache.kiosks;
+                    state.unmatchedSheetList = sheetParseCache.unmatched || [];
+                    state.isDemoMode = false;
+                    updateSourceBadge(true, state.kiosks.length); updateLastSyncTime(); updateKpiAndFilterCounts(); applyFilters();
+                    return;
+                }
+                const resp = await fetch(`https://docs.google.com/spreadsheets/d/${sheetId}/export?format=csv&t=${now}`, { cache: 'no-store' });
                 if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-                const parsedKiosks = processSheetRows(parseCsvRows(await resp.text()));
-                if (!parsedKiosks.length) throw new Error('Таблица пуста');
+                const csvText = await resp.text();
+                const contentHash = `${sheetId}:${hashString(csvText)}`;
+                let parsedKiosks;
+                if (sheetParseCache.key === contentHash && sheetParseCache.kiosks) {
+                    parsedKiosks = sheetParseCache.kiosks;
+                    state.unmatchedSheetList = sheetParseCache.unmatched || [];
+                } else {
+                    parsedKiosks = processSheetRows(parseCsvRows(csvText));
+                    if (!parsedKiosks.length) throw new Error('Таблица пуста');
+                    sheetParseCache = { key: contentHash, timestamp: now, kiosks: parsedKiosks, unmatched: [...state.unmatchedSheetList] };
+                }
                 state.kiosks = parsedKiosks; state.isDemoMode = false;
                 updateSourceBadge(true, state.kiosks.length); updateLastSyncTime(); updateKpiAndFilterCounts(); applyFilters();
                 if (!state.hasFittedInitialBounds) { fitAllMarkers(); state.hasFittedInitialBounds = true; }
@@ -1576,8 +1813,8 @@
             if (!state.hasFittedInitialBounds) { fitAllMarkers(); state.hasFittedInitialBounds = true; }
         }
 
-        function manualRefresh() { fetchGoogleSheetData(false); }
-        function persistSavedShiftPlans() { try { localStorage.setItem(STORAGE_KEYS.SAVED_SHIFT_PLANS, JSON.stringify(state.savedShiftPlans)); } catch (e) {} updateSavedShiftHeaderBadge(); }
+        function manualRefresh() { sheetParseCache.timestamp = 0; fetchGoogleSheetData(false); }
+        function persistSavedShiftPlans() { try { localStorage.setItem(STORAGE_KEYS.SAVED_SHIFT_PLANS, JSON.stringify(state.savedShiftPlans)); } catch (e) {} invalidateAssignedShiftCache(); updateSavedShiftHeaderBadge(); }
         function getVehicleById(vehicleId) { return FLEET_VEHICLES.find(v => v.id === vehicleId) || FLEET_VEHICLES[0]; }
         const DIRECTION_BADGE_COLORS = ['#0284c7', '#059669', '#7c3aed', '#d97706', '#e11d48', '#4f46e5', '#0d9488', '#db2777', '#65a30d', '#ea580c'];
         function getDirectionColor(d) { let h = 0; const s = String(d || 'Без направления'); for (let i = 0; i < s.length; i++) h = ((h << 5) - h) + s.charCodeAt(i) | 0; return DIRECTION_BADGE_COLORS[Math.abs(h) % DIRECTION_BADGE_COLORS.length]; }
@@ -1700,6 +1937,13 @@
                 const menu = document.getElementById('collapsibleNavMenu'), btn = document.getElementById('btnToggleMenu');
                 if (menu && btn && !menu.contains(e.target) && !btn.contains(e.target)) toggleMobileMenu(false);
             });
+            document.addEventListener('visibilitychange', () => {
+                if (!document.hidden && state.pendingRefreshWhileHidden) {
+                    state.pendingRefreshWhileHidden = false;
+                    fetchGoogleSheetData(true);
+                }
+            });
+            window.addEventListener('beforeunload', () => cleanupMapInstance());
             window.addEventListener('resize', () => { toggleMobileSheet(state.mobileSheetExpanded); if (map) map.invalidateSize(); });
             initMap(); initMobileSheetTouchGestures(); applyUserRoleUI(); toggleMapLegend(false); updateSavedShiftHeaderBadge(); toggleMobileSheet(false); setupAutoRefreshTimer(); fetchGoogleSheetData(true);
         });
