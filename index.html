@@ -18,7 +18,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-    <!-- Tailwind CSS (для продакшена рекомендуется предсобранный CSS без CDN) -->
+    <!-- Tailwind CSS (для продакшена рекомендуется предсборка CSS) -->
     <script src="https://cdn.tailwindcss.com"></script>
 
     <!-- Иконки Lucide -->
@@ -52,6 +52,7 @@
             background: #94a3b8;
         }
 
+        /* Кастомные маркеры-капли с визуальным уровнем заполнения */
         .aqua-marker-wrapper {
             background: transparent;
             border: none;
@@ -78,6 +79,7 @@
             box-shadow: 0 5px 12px rgba(15, 23, 42, 0.42);
         }
 
+        /* Пульсация маркеров слоя «Внимание» */
         @keyframes aquaAttentionPulse {
             0%, 100% {
                 transform: scale(1);
@@ -146,6 +148,7 @@
             text-shadow: 0 1px 3px rgba(0, 0, 0, 0.65);
         }
 
+        /* Бейдж госномера машины на маркере */
         .aqua-trip-tag {
             position: absolute;
             top: -6px;
@@ -157,11 +160,12 @@
             font-weight: 800;
             color: #ffffff;
             border: 1.5px solid #ffffff;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.35);
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.35);
             line-height: 1.15;
             pointer-events: none;
         }
 
+        /* Кастомный стиль кластеров */
         .aqua-cluster-icon {
             background: transparent;
             border: none;
@@ -180,6 +184,7 @@
             box-shadow: 0 4px 12px rgba(15, 23, 42, 0.28);
         }
 
+        /* Оформление всплывающего окна Leaflet */
         .leaflet-popup-content-wrapper {
             border-radius: 18px !important;
             padding: 0 !important;
@@ -291,6 +296,7 @@
                 <i data-lucide="chevron-down" id="menuChevron" class="w-3.5 h-3.5 text-slate-500 transition-transform duration-200"></i>
             </button>
 
+            <!-- РАСКРЫВАЮЩЕЕСЯ ВЫПАДАЮЩЕЕ МЕНЮ -->
             <div id="collapsibleNavMenu" class="hidden absolute right-0 top-full mt-2 w-64 sm:w-72 bg-white rounded-2xl shadow-2xl border border-slate-200 p-2 z-50 space-y-1">
                 <div class="px-2.5 py-1.5 text-[11px] text-slate-400 font-medium border-b border-slate-100 sm:hidden" id="mobileLastSyncText">
                     Синхронизация: ожидание...
@@ -350,6 +356,7 @@
                 </div>
             </div>
 
+            <!-- Сводные KPI-карточки -->
             <div class="p-3 border-b border-slate-100 bg-slate-50/70 shrink-0">
                 <div class="grid grid-cols-3 gap-2">
                     <button onclick="setFilter('all')" class="bg-white hover:bg-slate-50 p-2.5 rounded-xl border border-slate-200/80 shadow-2xs text-left transition">
@@ -367,6 +374,7 @@
                 </div>
             </div>
 
+            <!-- Поиск и фильтры -->
             <div class="p-3 border-b border-slate-100 space-y-2.5 bg-white shrink-0">
                 <div class="relative">
                     <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
@@ -382,6 +390,7 @@
                     </button>
                 </div>
 
+                <!-- Фильтры: Все | Внимание | Аномалия | Пустые | Низкий | Без связи -->
                 <div id="filterButtonsContainer" class="flex items-center gap-1.5 flex-wrap">
                     <button data-filter="all" onclick="setFilter('all')" class="filter-pill px-2.5 py-1.5 rounded-xl text-[11px] font-semibold border transition flex items-center gap-1">
                         <span>Все</span>
@@ -410,6 +419,7 @@
                 </div>
             </div>
 
+            <!-- Прокручиваемый список карточек водоматов -->
             <div id="kioskListContainer" onscroll="handleListScroll(this)" class="flex-1 overflow-y-auto p-3 space-y-2.5 custom-scrollbar bg-slate-50/40 pb-6"></div>
         </aside>
 
@@ -417,27 +427,28 @@
         <main class="flex-1 relative w-full h-full order-1 lg:order-2">
             <div id="map" class="w-full h-full z-10"></div>
 
-            <div id="mapFallbackBanner" class="hidden absolute inset-0 z-30 bg-slate-100 flex items-center justify-center p-6">
-                <div class="bg-white border border-slate-200 rounded-2xl shadow-lg p-5 max-w-sm text-center space-y-3">
-                    <div class="w-11 h-11 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center mx-auto border border-amber-200">
-                        <i data-lucide="wifi-off" class="w-5 h-5"></i>
+            <!-- Fallback при недоступном CDN Leaflet -->
+            <div id="mapFallbackBanner" class="hidden absolute inset-0 z-30 bg-slate-100/95 backdrop-blur-xs flex items-center justify-center p-4">
+                <div class="bg-white border border-slate-200 rounded-2xl shadow-xl p-5 max-w-sm text-center space-y-3">
+                    <div class="w-11 h-11 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center mx-auto">
+                        <i data-lucide="map-off" class="w-6 h-6"></i>
                     </div>
-                    <h2 class="text-sm font-extrabold text-slate-900">Карта временно недоступна</h2>
-                    <p class="text-xs text-slate-500">Не удалось загрузить библиотеку Leaflet с CDN. Список киосков и фильтры продолжают работать.</p>
+                    <h2 class="text-sm font-extrabold text-slate-900">Карта не загрузилась</h2>
+                    <p class="text-xs text-slate-500 leading-relaxed">Библиотека Leaflet с CDN недоступна. Список водоматов остаётся рабочим, но вы можете повторить загрузку карты.</p>
                     <button onclick="retryInitMap()" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold transition">Повторить загрузку карты</button>
                 </div>
             </div>
 
+            <!-- Кнопки «Вся сеть» и «Кластеры» в одном flex-контейнере -->
             <div class="absolute top-3 left-14 z-20 flex items-center gap-2">
                 <button onclick="fitAllMarkers()" class="bg-white/95 backdrop-blur-xs hover:bg-white active:scale-95 text-slate-700 px-3 py-2 rounded-xl shadow-md border border-slate-200 text-xs font-semibold flex items-center gap-1.5 transition" title="Показать все водоматы на экране">
                     <i data-lucide="maximize-2" class="w-3.5 h-3.5 text-sky-600"></i>
                     <span>Вся сеть</span>
                 </button>
-
                 <button id="btnMapClusterToggle" onclick="toggleClustering()" class="bg-white/95 backdrop-blur-xs hover:bg-white active:scale-95 text-slate-700 px-3 py-2 rounded-xl shadow-md border border-slate-200 text-xs font-semibold flex items-center gap-1.5 transition" title="Включить или выключить группировку маркеров">
                     <i data-lucide="layers" class="w-3.5 h-3.5 text-sky-600"></i>
                     <span>Кластеры</span>
-                    <span id="clusterLabel" class="px-1.5 py-0.2 rounded-md bg-sky-50 text-sky-700 border border-sky-200 text-[10px] font-extrabold">ВКЛ</span>
+                    <span id="clusterLabel" class="text-[10px] font-extrabold text-sky-700">ВКЛ</span>
                 </button>
             </div>
 
@@ -485,7 +496,7 @@
         </main>
     </div>
 
-    <!-- МОДАЛЬНЫЕ ОКНА (сохранены без изменений) -->
+    <!-- МОДАЛЬНОЕ ОКНО: ПЛАНИРОВЩИК СМЕНЫ ПО АВТОМОБИЛЯМ -->
     <div id="tripsModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-2 sm:p-4">
         <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-4xl max-h-[94vh] flex flex-col overflow-hidden">
             <div class="px-4 sm:px-5 py-3.5 border-b border-slate-100 flex items-center justify-between shrink-0 bg-slate-50/70">
@@ -511,7 +522,7 @@
                             <span class="text-xs font-extrabold uppercase tracking-wide">Сохранённые рейсы смены (<span id="savedShiftPlansCount">0</span>)</span>
                         </div>
                         <div class="flex items-center gap-1.5 flex-wrap">
-                            <button id="btnRedistributeShiftPlans" onclick="redistributeShiftPlans()" class="hidden px-2.5 py-1 rounded-lg bg-sky-600 hover:bg-sky-500 text-[11px] font-bold text-white transition flex items-center gap-1">
+                            <button id="btnRedistributeShiftPlans" onclick="redistributeShiftPlans()" class="hidden px-2.5 py-1 rounded-lg bg-sky-600 hover:bg-sky-500 text-[11px] font-bold text-white transition flex items-center gap-1" title="Поделить рейсы поровну и выровнять километраж и точки между авто одинакового тоннажа">
                                 <i data-lucide="shuffle" class="w-3 h-3"></i>
                                 <span>Перераспределение рейсов</span>
                             </button>
@@ -616,6 +627,7 @@
         </div>
     </div>
 
+    <!-- МОДАЛЬНОЕ ОКНО: НАСТРОЙКА GOOGLE ТАБЛИЦЫ И ПРОКСИ -->
     <div id="sheetsModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
         <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-lg overflow-hidden">
             <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
@@ -654,6 +666,10 @@
                         <option value="0">Отключить автообновление</option>
                     </select>
                 </div>
+
+                <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-3 text-[11px] text-slate-600 space-y-1 leading-relaxed">
+                    <p><b>Поддерживаемые колонки:</b> Номер (ID), Адрес, Уровень, Время, Исключение, <b>Направление</b>, <b>Авто</b>, <b>AVR</b>, <b>Продано (Q)</b>, <b>SIM (R)</b>, <b>ИП (S)</b>, <b>Широта</b>, <b>Долгота</b>.</p>
+                </div>
             </div>
 
             <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-100 flex items-center justify-between gap-2 flex-wrap">
@@ -666,6 +682,7 @@
         </div>
     </div>
 
+    <!-- МОДАЛЬНОЕ ОКНО: ПРОВЕРКА СТРОК БЕЗ КООРДИНАТ -->
     <div id="debugModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
         <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-2xl max-h-[85vh] flex flex-col overflow-hidden">
             <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between shrink-0">
@@ -682,6 +699,7 @@
                     <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
             </div>
+
             <div class="p-4 border-b border-slate-100 flex items-center gap-2 shrink-0">
                 <input id="debugSearchInput" type="text" oninput="renderDebugTable(this.value)" placeholder="Фильтр по номеру ID или адресу..." class="flex-1 px-3.5 py-2 rounded-xl border border-slate-200 focus:border-purple-500 outline-none text-xs sm:text-sm">
                 <button onclick="exportUnmatchedCsv()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-purple-600 hover:bg-purple-700 text-white transition flex items-center gap-1.5 shrink-0">
@@ -689,6 +707,7 @@
                     <span>CSV</span>
                 </button>
             </div>
+
             <div class="flex-1 overflow-y-auto custom-scrollbar">
                 <table class="w-full text-left border-collapse text-xs">
                     <thead class="bg-slate-50 sticky top-0 border-b border-slate-200 text-slate-500">
@@ -705,6 +724,7 @@
         </div>
     </div>
 
+    <!-- МОДАЛЬНОЕ ОКНО: ВВОД PIN-КОДА -->
     <div id="pinModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
         <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-sm overflow-hidden">
             <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
@@ -726,6 +746,7 @@
         </div>
     </div>
 
+    <!-- МОДАЛЬНОЕ ОКНО: СМЕНА PIN-КОДА -->
     <div id="changePinModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
         <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-sm overflow-hidden">
             <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
@@ -757,6 +778,7 @@
         </div>
     </div>
 
+    <!-- МОДАЛЬНОЕ ОКНО: УПРАВЛЕНИЕ КИОСКОМ -->
     <div id="kioskCmdModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
         <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-md overflow-hidden">
             <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
@@ -779,9 +801,13 @@
         </div>
     </div>
 
+    <!-- КОНТЕЙНЕР УВЕДОМЛЕНИЙ (TOAST) -->
     <div id="toastContainer" class="fixed top-16 right-3 z-[60] flex flex-col gap-2 pointer-events-none max-w-xs w-[calc(100%-24px)]"></div>
 
     <script>
+        /* =========================================================================
+           КОНСТАНТЫ И КОНФИГУРАЦИЯ
+           ========================================================================= */
         const DEFAULT_SHEET_URL = 'https://docs.google.com/spreadsheets/d/1JTlOzvO-gUUVt8RIZ0uKg0hlYsM_I_LywAz3ncMnRcw';
         const KIOSK_CONTROL_BASE_URL = 'http://80.234.108.101:9191';
         const ADMIN_PIN_CODE = '1234';
@@ -792,7 +818,13 @@
         const LIST_BATCH_SIZE = 40;
         const SHEET_CACHE_TTL_MS = 25000;
 
-        const WELL_LOCATION = { name: 'Скважина (Точка старта)', address: 'Скважина', lat: 53.5233, lng: 49.394703 };
+        const WELL_LOCATION = {
+            name: 'Скважина (Точка старта)',
+            address: 'Скважина',
+            lat: 53.5233,
+            lng: 49.394703
+        };
+
         const FLEET_VEHICLES = [
             { id: '567', plate: '567', tonnage: 4, tonnageLabel: '4т', label: '567 (4т)', capacityLiters: 4000, color: '#0284c7' },
             { id: '702', plate: '702', tonnage: 4, tonnageLabel: '4т', label: '702 (4т)', capacityLiters: 4000, color: '#0891b2' },
@@ -810,25 +842,39 @@
             KIOSK_PROXY_URL: 'aquamonitor_kiosk_proxy_url_v1'
         };
 
-        const TEXT_LEVEL_PERCENT = { DOWN: 0, EMPTY: 0, LOW: 25, MID: 75, MEDIUM: 75, HI: 90, HIGH: 90, FULL: 100 };
+        const TEXT_LEVEL_PERCENT = {
+            DOWN: 0, EMPTY: 0, LOW: 25, MID: 75, MEDIUM: 75, HI: 90, HIGH: 90, FULL: 100
+        };
 
         const STATUS_META = {
-            critical: { label: 'Пусто / DOWN', shortLabel: 'Пусто', color: '#ef4444', textColor: '#ffffff', badgeBg: 'bg-red-50 text-red-700 border-red-200', barColor: '#ef4444', priority: 1 },
-            offline: { label: 'Без связи (>60м)', shortLabel: 'Без связи', color: '#64748b', textColor: '#ffffff', badgeBg: 'bg-slate-100 text-slate-700 border-slate-300', barColor: '#64748b', priority: 2 },
-            low: { label: 'Низкий / LOW', shortLabel: 'Низкий', color: '#ea9999', textColor: '#ffffff', badgeBg: 'bg-rose-50 text-rose-800 border-rose-200', barColor: '#ea9999', priority: 3 },
-            medium: { label: 'Средний / MID', shortLabel: 'Средний', color: '#ffe599', textColor: '#ffffff', badgeBg: 'bg-amber-50 text-amber-800 border-amber-200', barColor: '#facc15', priority: 4 },
-            full: { label: 'Полный / HI / FULL', shortLabel: 'Полный', color: '#10b981', textColor: '#ffffff', badgeBg: 'bg-emerald-50 text-emerald-700 border-emerald-200', barColor: '#10b981', priority: 5 }
+            critical: { label: 'Пусто / DOWN', shortLabel: 'Пусто', color: '#ef4444', badgeBg: 'bg-red-50 text-red-700 border-red-200', barColor: '#ef4444' },
+            offline: { label: 'Без связи (>60м)', shortLabel: 'Без связи', color: '#64748b', badgeBg: 'bg-slate-100 text-slate-700 border-slate-300', barColor: '#64748b' },
+            low: { label: 'Низкий / LOW', shortLabel: 'Низкий', color: '#ea9999', badgeBg: 'bg-rose-50 text-rose-800 border-rose-200', barColor: '#ea9999' },
+            medium: { label: 'Средний / MID', shortLabel: 'Средний', color: '#ffe599', badgeBg: 'bg-amber-50 text-amber-800 border-amber-200', barColor: '#facc15' },
+            full: { label: 'Полный / HI / FULL', shortLabel: 'Полный', color: '#10b981', badgeBg: 'bg-emerald-50 text-emerald-700 border-emerald-200', barColor: '#10b981' }
         };
 
         const urlParams = new URLSearchParams(window.location.search);
         const roleFromUrl = (urlParams.get('role') || '').toLowerCase();
         const isRoleLockedByUrl = roleFromUrl === 'driver';
-        const initialRole = isRoleLockedByUrl ? 'driver' : (localStorage.getItem(STORAGE_KEYS.USER_ROLE) === 'driver' ? 'driver' : 'admin');
+        const initialRole = isRoleLockedByUrl
+            ? 'driver'
+            : (localStorage.getItem(STORAGE_KEYS.USER_ROLE) === 'driver' ? 'driver' : 'admin');
 
-        function isAdminMode() { return state.userRole === 'admin' && !state.isRoleLockedByUrl; }
-        function loadSavedShiftPlansFromStorage() {
-            try { const raw = localStorage.getItem(STORAGE_KEYS.SAVED_SHIFT_PLANS); const parsed = raw ? JSON.parse(raw) : []; return Array.isArray(parsed) ? parsed : []; } catch (e) { return []; }
+        function isAdminMode() {
+            return state.userRole === 'admin' && !state.isRoleLockedByUrl;
         }
+
+        function loadSavedShiftPlansFromStorage() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEYS.SAVED_SHIFT_PLANS);
+                const parsed = raw ? JSON.parse(raw) : [];
+                return Array.isArray(parsed) ? parsed : [];
+            } catch (e) {
+                return [];
+            }
+        }
+
         function updateSavedShiftHeaderBadge() {
             const badge = document.getElementById('savedTripsCountBadge');
             if (!badge) return;
@@ -842,7 +888,7 @@
             kioskProxyUrl: localStorage.getItem(STORAGE_KEYS.KIOSK_PROXY_URL) || '',
             refreshIntervalSec: parseInt(localStorage.getItem(STORAGE_KEYS.REFRESH_SEC) || '60', 10),
             refreshTimerId: null,
-            pendingRefreshWhileHidden: false,
+            pendingRefreshOnVisible: false,
             userRole: initialRole,
             isRoleLockedByUrl,
             mobileSheetExpanded: false,
@@ -860,15 +906,85 @@
             unmatchedSheetList: [],
             savedShiftPlans: loadSavedShiftPlansFromStorage(),
             savedShiftPlansBackup: null,
-            tripPlanner: { editingPlanId: null, selectedVehicleId: '567', runsCount: 1, selectedDirections: [], selectedKioskIds: [] }
+            tripPlanner: {
+                editingPlanId: null,
+                selectedVehicleId: '567',
+                runsCount: 1,
+                selectedDirections: [],
+                selectedKioskIds: []
+            }
         };
 
-        let map = null, tileLayer = null, clusterGroup = null, plainMarkerGroup = null, attentionMarkerGroup = null;
-        let markersById = {}, markerSignaturesById = {}, markerLayerModeById = {};
-        let plainRenderFrameId = null, userLocationMarker = null, userLocationCircle = null;
-        let cachedStatsKey = '', cachedStatsResult = null;
-        let sheetParseCache = { key: '', timestamp: 0, kiosks: null, unmatched: null };
-        let assignedShiftMapCache = null;
+        let map = null;
+        let tileLayerInstance = null;
+        let clusterGroup = null;
+        let plainMarkerGroup = null;
+        let attentionMarkerPane = null;
+        let attentionMarkerGroup = null;
+        let markersById = {};
+        let markerSignaturesById = {};
+        let markerLayerModeById = {};
+        let isRefreshingMarkers = false;
+        let plainRenderFrameId = null;
+        let mapMoveHandler = null;
+        let mapPopupOpenHandler = null;
+        let userLocationMarker = null;
+        let userLocationCircle = null;
+
+        let shiftMapCache = new Map();
+        let shiftMapCacheDirty = true;
+        let statsCache = { ref: null, stats: null };
+        let sheetParseCache = { hash: null, kiosks: null, unmatched: null, timestamp: 0 };
+
+        function invalidateShiftMapCache() {
+            shiftMapCacheDirty = true;
+        }
+
+        function getAssignedShiftPlanInfo(kioskId) {
+            if (shiftMapCacheDirty) {
+                shiftMapCache = new Map();
+                if (Array.isArray(state.savedShiftPlans)) {
+                    for (let i = 0; i < state.savedShiftPlans.length; i++) {
+                        const plan = state.savedShiftPlans[i];
+                        if (!Array.isArray(plan.kioskIds)) continue;
+                        for (let j = 0; j < plan.kioskIds.length; j++) {
+                            const kid = plan.kioskIds[j];
+                            if (!shiftMapCache.has(kid)) {
+                                shiftMapCache.set(kid, { plan, planIndex: i + 1 });
+                            }
+                        }
+                    }
+                }
+                shiftMapCacheDirty = false;
+            }
+            return shiftMapCache.get(kioskId) || null;
+        }
+
+        function computeKioskStats(kiosks) {
+            if (statsCache.ref === kiosks && statsCache.stats) return statsCache.stats;
+            const total = kiosks.length;
+            let attentionCount = 0, criticalCount = 0, lowCount = 0, offlineCount = 0, anomalyCount = 0, sumPct = 0;
+            for (let i = 0; i < total; i++) {
+                const k = kiosks[i];
+                sumPct += k.levelInfo.percent;
+                if (k.status === 'critical') criticalCount++;
+                if (k.status === 'low') lowCount++;
+                if (k.status === 'offline') offlineCount++;
+                if (k.hasSalesAnomaly) anomalyCount++;
+                if ((k.problems && k.problems.length > 0) || k.status === 'offline') attentionCount++;
+            }
+            const stats = {
+                total,
+                attentionCount,
+                criticalCount,
+                lowCount,
+                offlineCount,
+                anomalyCount,
+                avgPct: total > 0 ? Math.round(sumPct / total) : 0
+            };
+            statsCache = { ref: kiosks, stats };
+            return stats;
+        }
 
         function hashString(str) {
             let h = 2166136261;
@@ -879,66 +995,78 @@
             return (h >>> 0).toString(36);
         }
 
-        function invalidateAssignedShiftCache() {
-            assignedShiftMapCache = null;
-        }
-
-        function getAssignedShiftMap() {
-            if (assignedShiftMapCache) return assignedShiftMapCache;
-            const mapObj = new Map();
-            for (let i = 0; i < state.savedShiftPlans.length; i++) {
-                const plan = state.savedShiftPlans[i];
-                const ids = plan.kioskIds || [];
-                for (let j = 0; j < ids.length; j++) {
-                    if (!mapObj.has(ids[j])) {
-                        mapObj.set(ids[j], { plan, planIndex: i + 1 });
+        function closeAllPopupsExcept(targetPopup) {
+            if (!map) return;
+            if (map._popup && map._popup !== targetPopup) {
+                map.closePopup(map._popup);
+            }
+            map.eachLayer((layer) => {
+                if (layer && typeof layer.getPopup === 'function') {
+                    const p = layer.getPopup();
+                    if (p && p !== targetPopup && layer.isPopupOpen && layer.isPopupOpen()) {
+                        layer.closePopup();
                     }
                 }
-            }
-            assignedShiftMapCache = mapObj;
-            return mapObj;
-        }
-
-        function getKioskMarkerSignature(kiosk) {
-            const shiftInfo = getAssignedShiftPlanInfo(kiosk.id);
-            const shiftTag = shiftInfo ? `${shiftInfo.plan.plate || shiftInfo.plan.machineLabel}:${shiftInfo.plan.color}` : '';
-            const attn = isKioskNeedsAttention(kiosk) ? '1' : '0';
-            const pct = kiosk.levelInfo ? kiosk.levelInfo.percent : 0;
-            const disp = kiosk.levelInfo ? kiosk.levelInfo.displayValue : '';
-            const upd = kiosk.timeInfo ? kiosk.timeInfo.formatted : '';
-            const probs = kiosk.problems ? kiosk.problems.join('|') : '';
-            return `${kiosk.lat}|${kiosk.lng}|${kiosk.status}|${pct}|${disp}|${upd}|${shiftTag}|${attn}|${kiosk.temp}|${kiosk.soldSinceVisitLiters}|${probs}|${isAdminMode() ? 'A' : 'D'}`;
+            });
         }
 
         function locateUser() {
-            if (!map || !navigator.geolocation) return showToast('Геолокация не поддерживается', 'error');
+            if (!map) return;
+            if (!navigator.geolocation) {
+                showToast('Геолокация не поддерживается вашим браузером', 'error');
+                return;
+            }
             const icon = document.getElementById('locateMeIcon');
             if (icon) icon.classList.add('animate-spin-fast');
-            navigator.geolocation.getCurrentPosition((pos) => {
-                if (icon) icon.classList.remove('animate-spin-fast');
-                const { latitude, longitude, accuracy } = pos.coords;
-                if (userLocationMarker) map.removeLayer(userLocationMarker);
-                if (userLocationCircle) map.removeLayer(userLocationCircle);
-                userLocationCircle = L.circle([latitude, longitude], { radius: Math.min(accuracy || 30, 500), color: '#0284c7', fillColor: '#38bdf8', fillOpacity: 0.2, weight: 1.5 }).addTo(map);
-                userLocationMarker = L.circleMarker([latitude, longitude], { radius: 8, color: '#ffffff', fillColor: '#0284c7', fillOpacity: 1, weight: 3 }).addTo(map).bindPopup('<b>Вы здесь</b>');
-                map.setView([latitude, longitude], Math.max(map.getZoom(), 15), { animate: true });
-                showToast('Местоположение определено', 'success');
-            }, () => {
-                if (icon) icon.classList.remove('animate-spin-fast');
-                showToast('Не удалось определить местоположение', 'warning');
-            }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 30000 });
+            navigator.geolocation.getCurrentPosition(
+                (position) => {
+                    if (icon) icon.classList.remove('animate-spin-fast');
+                    const { latitude, longitude, accuracy } = position.coords;
+                    if (userLocationMarker) map.removeLayer(userLocationMarker);
+                    if (userLocationCircle) map.removeLayer(userLocationCircle);
+                    userLocationCircle = L.circle([latitude, longitude], {
+                        radius: Math.min(accuracy || 30, 500),
+                        color: '#0284c7', fillColor: '#38bdf8', fillOpacity: 0.2, weight: 1.5
+                    }).addTo(map);
+                    userLocationMarker = L.circleMarker([latitude, longitude], {
+                        radius: 8, color: '#ffffff', fillColor: '#0284c7', fillOpacity: 1, weight: 3
+                    }).addTo(map).bindPopup('<b>Вы здесь</b>');
+                    map.setView([latitude, longitude], Math.max(map.getZoom(), 15), { animate: true });
+                    showToast('Местоположение определено', 'success');
+                },
+                (err) => {
+                    if (icon) icon.classList.remove('animate-spin-fast');
+                    const msg = err.code === 1 ? 'Доступ к геолокации запрещён в настройках браузера' : 'Не удалось определить местоположение';
+                    showToast(msg, 'warning');
+                },
+                { enableHighAccuracy: true, timeout: 10000, maximumAge: 30000 }
+            );
         }
 
         function calcDistanceKm(lat1, lon1, lat2, lon2) {
             if (lat1 == null || lon1 == null || lat2 == null || lon2 == null) return 999;
-            const R = 6371, dLat = (lat2 - lat1) * Math.PI / 180, dLon = (lon2 - lon1) * Math.PI / 180;
+            const R = 6371;
+            const dLat = (lat2 - lat1) * Math.PI / 180;
+            const dLon = (lon2 - lon1) * Math.PI / 180;
             const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * Math.sin(dLon / 2) ** 2;
             return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
         }
 
-        function formatDistanceKm(km) { return km >= 900 ? 'нет коорд.' : (km < 1 ? `${Math.round(km * 1000)} м` : `${km.toFixed(1)} км`); }
-        function getSavedAdminPin() { return localStorage.getItem(STORAGE_KEYS.ADMIN_PIN) || ADMIN_PIN_CODE; }
-        function escapeHtml(str) { return String(str == null ? '' : str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
+        function formatDistanceKm(km) {
+            if (km >= 900) return 'нет коорд.';
+            if (km < 1) return `${Math.round(km * 1000)} м`;
+            return `${km.toFixed(1)} км`;
+        }
+
+        function getSavedAdminPin() {
+            return localStorage.getItem(STORAGE_KEYS.ADMIN_PIN) || ADMIN_PIN_CODE;
+        }
+
+        function escapeHtml(str) {
+            return String(str == null ? '' : str)
+                .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+        }
 
         function showToast(message, type = 'info') {
             const container = document.getElementById('toastContainer');
@@ -949,7 +1077,10 @@
             toast.textContent = message;
             container.appendChild(toast);
             requestAnimationFrame(() => toast.classList.remove('opacity-0', 'translate-y-2'));
-            setTimeout(() => { toast.classList.add('opacity-0', 'translate-y-2'); setTimeout(() => toast.remove(), 300); }, 3200);
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3200);
         }
 
         function openModal(id) { document.getElementById(id)?.classList.remove('hidden'); }
@@ -957,14 +1088,14 @@
 
         function formatOffsetDateTime(minutesAgo) {
             const d = new Date(Date.now() - minutesAgo * 60000);
-            const pad = (n) => String(n).padStart(2, '0');
-            return `${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+            const p = (n) => String(n).padStart(2, '0');
+            return `${p(d.getDate())}.${p(d.getMonth() + 1)}.${d.getFullYear()} ${p(d.getHours())}:${p(d.getMinutes())}`;
         }
 
         function updateLastSyncTime() {
             const now = new Date();
-            const pad = (n) => String(n).padStart(2, '0');
-            const text = `Синхронизация: ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+            const p = (n) => String(n).padStart(2, '0');
+            const text = `Синхронизация: ${p(now.getHours())}:${p(now.getMinutes())}:${p(now.getSeconds())}`;
             const el = document.getElementById('lastSyncText');
             if (el) el.textContent = text;
             const mobileEl = document.getElementById('mobileLastSyncText');
@@ -1002,7 +1133,10 @@
                 roleIcon.className = isAdmin ? 'w-4 h-4 text-emerald-600' : 'w-4 h-4 text-sky-600';
                 if (window.lucide) window.lucide.createIcons();
             }
-            if (state.kiosks.length > 0) { renderMapMarkers(); resetAndRenderKioskList(); }
+            if (state.kiosks.length > 0) {
+                renderMapMarkers(true);
+                resetAndRenderKioskList();
+            }
         }
 
         function handleRoleSwitchClick() {
@@ -1035,7 +1169,10 @@
         }
 
         function openChangePinModal() {
-            ['currentPinInput', 'newPinInput', 'confirmPinInput'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+            ['currentPinInput', 'newPinInput', 'confirmPinInput'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.value = '';
+            });
             document.getElementById('changePinErrorText')?.classList.add('hidden');
             openModal('changePinModal');
         }
@@ -1058,10 +1195,18 @@
             const driverUrl = `${window.location.origin + window.location.pathname}?role=driver`;
             try {
                 const ta = document.createElement('textarea');
-                ta.value = driverUrl; ta.style.position = 'fixed'; ta.style.opacity = '0';
-                document.body.appendChild(ta); ta.focus(); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+                ta.value = driverUrl;
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.focus();
+                ta.select();
+                document.execCommand('copy');
+                document.body.removeChild(ta);
                 showToast('Ссылка для водителя скопирована', 'success');
-            } catch (e) { showToast('Ссылка: ' + driverUrl, 'info'); }
+            } catch (e) {
+                showToast('Ссылка: ' + driverUrl, 'info');
+            }
         }
 
         function toggleMobileMenu(forceOpen) {
@@ -1072,8 +1217,8 @@
             const nextState = typeof forceOpen === 'boolean' ? forceOpen : !state.mobileMenuOpen;
             state.mobileMenuOpen = nextState;
             menu.classList.toggle('hidden', !nextState);
-            if (btn) btn.setAttribute('aria-expanded', String(nextState));
-            if (chevron) chevron.classList.toggle('rotate-180', nextState);
+            btn?.setAttribute('aria-expanded', String(nextState));
+            chevron?.classList.toggle('rotate-180', nextState);
         }
 
         function toggleMapLegend(forceVisible) {
@@ -1084,19 +1229,20 @@
             const nextState = typeof forceVisible === 'boolean' ? forceVisible : !state.legendVisible;
             state.legendVisible = nextState;
             body.classList.toggle('hidden', !nextState);
-            if (btn) btn.setAttribute('aria-expanded', String(nextState));
-            if (chevron) chevron.classList.toggle('rotate-180', nextState);
+            btn?.setAttribute('aria-expanded', String(nextState));
+            chevron?.classList.toggle('rotate-180', nextState);
         }
 
         function toggleClustering() {
-            if (!clusterGroup) return showToast('Группировка недоступна', 'warning');
+            if (!clusterGroup) {
+                showToast('Группировка недоступна', 'warning');
+                return;
+            }
             state.clusteringEnabled = !state.clusteringEnabled;
             const label = document.getElementById('clusterLabel');
             if (label) {
                 label.textContent = state.clusteringEnabled ? 'ВКЛ' : 'ВЫКЛ';
-                label.className = state.clusteringEnabled
-                    ? 'px-1.5 py-0.2 rounded-md bg-sky-50 text-sky-700 border border-sky-200 text-[10px] font-extrabold'
-                    : 'px-1.5 py-0.2 rounded-md bg-slate-100 text-slate-500 border border-slate-200 text-[10px] font-extrabold';
+                label.className = state.clusteringEnabled ? 'text-[10px] font-extrabold text-sky-700' : 'text-[10px] font-extrabold text-slate-400';
             }
             if (map) {
                 if (state.clusteringEnabled) {
@@ -1106,9 +1252,8 @@
                     if (map.hasLayer(clusterGroup)) map.removeLayer(clusterGroup);
                     if (plainMarkerGroup && !map.hasLayer(plainMarkerGroup)) map.addLayer(plainMarkerGroup);
                 }
-                if (attentionMarkerGroup && !map.hasLayer(attentionMarkerGroup)) map.addLayer(attentionMarkerGroup);
             }
-            renderMapMarkers();
+            renderMapMarkers(true);
             showToast(state.clusteringEnabled ? 'Группировка точек включена' : 'Группировка точек выключена', 'info');
         }
 
@@ -1120,11 +1265,15 @@
             if (!panel) return;
             const nextState = typeof forceExpanded === 'boolean' ? forceExpanded : !state.mobileSheetExpanded;
             state.mobileSheetExpanded = nextState;
-            if (window.innerWidth >= 1024) { panel.classList.remove('is-collapsed'); if (openBtn) openBtn.classList.add('hidden'); return; }
+            if (window.innerWidth >= 1024) {
+                panel.classList.remove('is-collapsed');
+                openBtn?.classList.add('hidden');
+                return;
+            }
             panel.classList.toggle('is-collapsed', !nextState);
             if (actionText) actionText.textContent = nextState ? 'Свернуть' : 'Развернуть';
-            if (chevron) chevron.classList.toggle('rotate-180', nextState);
-            if (openBtn) openBtn.classList.toggle('hidden', nextState);
+            chevron?.classList.toggle('rotate-180', nextState);
+            openBtn?.classList.toggle('hidden', nextState);
             setTimeout(() => { if (map) map.invalidateSize(); }, 300);
         }
 
@@ -1133,66 +1282,67 @@
                 cancelAnimationFrame(plainRenderFrameId);
                 plainRenderFrameId = null;
             }
+            if (map) {
+                if (mapMoveHandler) map.off('moveend zoomend', mapMoveHandler);
+                if (mapPopupOpenHandler) map.off('popupopen', mapPopupOpenHandler);
+                map.closePopup();
+                clusterGroup?.clearLayers();
+                plainMarkerGroup?.clearLayers();
+                attentionMarkerGroup?.clearLayers();
+                map.remove();
+            }
+            map = null;
+            tileLayerInstance = null;
+            clusterGroup = null;
+            plainMarkerGroup = null;
+            attentionMarkerPane = null;
+            attentionMarkerGroup = null;
             markersById = {};
             markerSignaturesById = {};
             markerLayerModeById = {};
             userLocationMarker = null;
             userLocationCircle = null;
-            if (clusterGroup) {
-                clusterGroup.clearLayers();
-                clusterGroup = null;
-            }
-            if (plainMarkerGroup) {
-                plainMarkerGroup.clearLayers();
-                plainMarkerGroup = null;
-            }
-            if (attentionMarkerGroup) {
-                attentionMarkerGroup.clearLayers();
-                attentionMarkerGroup = null;
-            }
-            if (tileLayer && map && map.hasLayer(tileLayer)) {
-                map.removeLayer(tileLayer);
-            }
-            tileLayer = null;
-            if (map) {
-                map.off();
-                map.remove();
-                map = null;
-            }
+            mapMoveHandler = null;
+            mapPopupOpenHandler = null;
         }
 
         function initMap() {
             const mapEl = document.getElementById('map');
             const fallbackEl = document.getElementById('mapFallbackBanner');
-            if (!mapEl) return null;
-            if (typeof L === 'undefined' || typeof L.map !== 'function') {
-                if (fallbackEl) fallbackEl.classList.remove('hidden');
-                return null;
-            }
-            if (fallbackEl) fallbackEl.classList.add('hidden');
+            if (!mapEl) return false;
 
-            if (map) {
-                cleanupMapInstance();
+            if (typeof L === 'undefined') {
+                fallbackEl?.classList.remove('hidden');
+                return false;
             }
+            fallbackEl?.classList.add('hidden');
+            cleanupMapInstance();
 
-            map = L.map(mapEl, { center: [53.516, 49.30], zoom: 12, minZoom: 3, maxZoom: 18, zoomControl: true, preferCanvas: true });
-            const attentionPane = map.createPane('attentionMarkerPane');
-            attentionPane.style.zIndex = '650';
-            attentionPane.style.pointerEvents = 'auto';
-            map.on('moveend zoomend', () => {
-                if (!state.clusteringEnabled && plainMarkerGroup) {
-                    if (plainRenderFrameId) cancelAnimationFrame(plainRenderFrameId);
-                    plainRenderFrameId = requestAnimationFrame(() => renderVisiblePlainMarkers());
-                }
+            map = L.map(mapEl, {
+                center: [53.516, 49.30],
+                zoom: 12,
+                minZoom: 3,
+                maxZoom: 18,
+                zoomControl: true,
+                preferCanvas: true
             });
 
-            tileLayer = L.tileLayer('https://tile2.maps.2gis.com/tiles?x={x}&y={y}&z={z}&v=1.1', { maxZoom: 18, subdomains: ['0', '1', '2', '3'], attribution: '&copy; 2ГИС' }).addTo(map);
+            attentionMarkerPane = map.createPane('attentionMarkerPane');
+            attentionMarkerPane.style.zIndex = '650';
+            attentionMarkerPane.style.pointerEvents = 'auto';
+
+            tileLayerInstance = L.tileLayer('https://tile2.maps.2gis.com/tiles?x={x}&y={y}&z={z}&v=1.1', {
+                maxZoom: 18, subdomains: ['0', '1', '2', '3'], attribution: '&copy; 2ГИС'
+            }).addTo(map);
+
             plainMarkerGroup = L.layerGroup();
-            attentionMarkerGroup = L.layerGroup().addTo(map);
+            attentionMarkerGroup = L.layerGroup([], { pane: 'attentionMarkerPane' }).addTo(map);
+
             if (typeof L.markerClusterGroup === 'function') {
                 clusterGroup = L.markerClusterGroup({
                     maxClusterRadius: 48, spiderfyOnMaxZoom: true, showCoverageOnHover: false, zoomToBoundsOnClick: true,
-                    iconCreateFunction: (cluster) => {
+                    clusterPane: 'markerPane',
+                    iconCreateFunction: function (cluster) {
                         const childMarkers = cluster.getAllChildMarkers();
                         let hasCritical = false, hasAttention = false;
                         for (let i = 0; i < childMarkers.length; i++) {
@@ -1201,7 +1351,10 @@
                             else if (st === 'low' || st === 'offline') hasAttention = true;
                         }
                         const bg = hasCritical ? '#ef4444' : (hasAttention ? '#ea9999' : '#0284c7');
-                        return L.divIcon({ html: `<div class="aqua-cluster-badge" style="background:${bg}">${childMarkers.length}</div>`, className: 'aqua-cluster-icon', iconSize: [42, 42] });
+                        return L.divIcon({
+                            html: `<div class="aqua-cluster-badge" style="background:${bg}">${childMarkers.length}</div>`,
+                            className: 'aqua-cluster-icon', iconSize: [42, 42]
+                        });
                     }
                 });
                 clusterGroup.addTo(map);
@@ -1209,98 +1362,54 @@
                 clusterGroup = null;
                 state.clusteringEnabled = false;
                 plainMarkerGroup.addTo(map);
+                const label = document.getElementById('clusterLabel');
+                if (label) { label.textContent = 'ВЫКЛ'; label.className = 'text-[10px] font-extrabold text-slate-400'; }
             }
-            return map;
+
+            mapPopupOpenHandler = (e) => {
+                const kid = e.popup?._source?.options?.kioskId;
+                if (kid) state.selectedKioskId = kid;
+            };
+            map.on('popupopen', mapPopupOpenHandler);
+
+            mapMoveHandler = () => {
+                if (!state.clusteringEnabled && plainMarkerGroup) {
+                    if (plainRenderFrameId) cancelAnimationFrame(plainRenderFrameId);
+                    plainRenderFrameId = requestAnimationFrame(() => renderMapMarkers(false));
+                }
+            };
+            map.on('moveend zoomend', mapMoveHandler);
+            return true;
         }
 
         function retryInitMap() {
-            if (typeof L === 'undefined') {
-                const script = document.createElement('script');
-                script.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
-                script.onload = () => {
-                    initMap();
-                    if (state.kiosks.length) {
-                        renderMapMarkers();
-                        fitAllMarkers();
-                    }
-                    if (window.lucide) window.lucide.createIcons();
-                };
-                script.onerror = () => showToast('CDN Leaflet всё ещё недоступен', 'error');
-                document.head.appendChild(script);
-                return;
-            }
-            initMap();
-            if (state.kiosks.length) {
-                renderMapMarkers();
-                fitAllMarkers();
+            if (initMap()) {
+                renderMapMarkers(true);
+                if (state.kiosks.length > 0 && !state.hasFittedInitialBounds) {
+                    fitAllMarkers();
+                    state.hasFittedInitialBounds = true;
+                }
+                showToast('Карта успешно загружена', 'success');
+            } else {
+                showToast('CDN Leaflet по-прежнему недоступен', 'warning');
             }
         }
 
-        function renderVisiblePlainMarkers(explicitSourceList) {
-            if (!map || !plainMarkerGroup) return;
-            const sourceList = explicitSourceList || state.filteredKiosks;
-            const bounds = map.getBounds().pad(0.25);
-            const targetIds = new Set();
-            const toAddPlain = [];
-            const toAddAttention = [];
-
-            for (let i = 0; i < sourceList.length; i++) {
-                const k = sourceList[i];
-                if (!k.hasValidCoords || !bounds.contains([k.lat, k.lng])) continue;
-                targetIds.add(k.id);
-                const isAttention = isKioskNeedsAttention(k);
-                const mode = isAttention ? 'attention' : 'plain';
-                const sig = getKioskMarkerSignature(k);
-                const existing = markersById[k.id];
-
-                if (existing && markerLayerModeById[k.id] === mode) {
-                    existing.setLatLng([k.lat, k.lng]);
-                    if (markerSignaturesById[k.id] !== sig) {
-                        existing.setIcon(buildMarkerIcon(k));
-                        existing.options.kioskStatus = k.status;
-                        markerSignaturesById[k.id] = sig;
-                    }
-                } else {
-                    if (existing) {
-                        if (markerLayerModeById[k.id] === 'attention' && attentionMarkerGroup) attentionMarkerGroup.removeLayer(existing);
-                        else plainMarkerGroup.removeLayer(existing);
-                    }
-                    const marker = L.marker([k.lat, k.lng], {
-                        icon: buildMarkerIcon(k),
-                        kioskStatus: k.status,
-                        pane: isAttention ? 'attentionMarkerPane' : 'markerPane',
-                        zIndexOffset: isAttention ? 500 : 0
-                    });
-                    marker.bindPopup(() => buildPopupHtml(k), { maxWidth: 300 });
-                    markersById[k.id] = marker;
-                    markerSignaturesById[k.id] = sig;
-                    markerLayerModeById[k.id] = mode;
-                    if (isAttention) toAddAttention.push(marker);
-                    else toAddPlain.push(marker);
-                }
-            }
-
-            Object.keys(markersById).forEach((id) => {
-                if (!targetIds.has(id)) {
-                    const m = markersById[id];
-                    if (markerLayerModeById[id] === 'attention' && attentionMarkerGroup) attentionMarkerGroup.removeLayer(m);
-                    else plainMarkerGroup.removeLayer(m);
-                    delete markersById[id];
-                    delete markerSignaturesById[id];
-                    delete markerLayerModeById[id];
-                }
-            });
-
-            if (toAddPlain.length && plainMarkerGroup.addLayers) plainMarkerGroup.addLayers(toAddPlain);
-            else toAddPlain.forEach(m => plainMarkerGroup.addLayer(m));
-
-            if (toAddAttention.length && attentionMarkerGroup) {
-                if (attentionMarkerGroup.addLayers) attentionMarkerGroup.addLayers(toAddAttention);
-                else toAddAttention.forEach(m => attentionMarkerGroup.addLayer(m));
-            }
+        function isKioskNeedsAttention(kiosk) {
+            return Boolean(kiosk && ((kiosk.problems && kiosk.problems.length > 0) || kiosk.status === 'offline'));
         }
 
-        function isKioskNeedsAttention(kiosk) { return Boolean(kiosk && ((kiosk.problems && kiosk.problems.length > 0) || kiosk.status === 'offline')); }
+        function getKioskMarkerSignature(kiosk) {
+            const shiftInfo = getAssignedShiftPlanInfo(kiosk.id);
+            const shiftTag = shiftInfo ? `${shiftInfo.plan.plate || shiftInfo.plan.machineLabel}:${shiftInfo.plan.color}` : '';
+            const attn = isKioskNeedsAttention(kiosk) ? '1' : '0';
+            const anomaly = kiosk.hasSalesAnomaly ? '1' : '0';
+            const pct = kiosk.levelInfo ? kiosk.levelInfo.percent : 0;
+            const disp = kiosk.levelInfo ? kiosk.levelInfo.displayValue : '';
+            const upd = kiosk.timeInfo ? kiosk.timeInfo.formatted : '';
+            const probs = kiosk.problems ? kiosk.problems.join('|') : '';
+            return `${kiosk.lat}|${kiosk.lng}|${kiosk.status}|${pct}|${disp}|${upd}|${shiftTag}|${attn}|${anomaly}|${kiosk.temp}|${kiosk.soldSinceVisitLiters}|${probs}|${isAdminMode() ? 'A' : 'D'}`;
+        }
 
         function buildMarkerIcon(kiosk) {
             const meta = STATUS_META[kiosk.status] || STATUS_META.full;
@@ -1321,11 +1430,38 @@
             return L.divIcon({ html, className: 'aqua-marker-wrapper', iconSize: [32, 32], iconAnchor: [16, 32], popupAnchor: [0, -30] });
         }
 
+        function getPopupAttentionReasons(kiosk) {
+            const reasons = [];
+            const seen = new Set();
+            const addReason = (text) => {
+                const clean = String(text || '').trim();
+                if (!clean || seen.has(clean)) return;
+                seen.add(clean);
+                reasons.push(clean);
+            };
+            (kiosk.problems || []).forEach(addReason);
+            if (kiosk.status === 'offline') {
+                addReason(kiosk.timeInfo?.minutesAgo ? `Без связи (${kiosk.timeInfo.minutesAgo} мин)` : 'Без связи (>60 мин)');
+            }
+            if (kiosk.hasSalesAnomaly) {
+                addReason('Аномалия продаж');
+            }
+            return reasons;
+        }
+
         function buildPopupHtml(kiosk) {
             const meta = STATUS_META[kiosk.status] || STATUS_META.full;
             const shiftInfo = getAssignedShiftPlanInfo(kiosk.id);
             const statusText = kiosk.levelInfo && kiosk.levelInfo.isNumeric ? meta.shortLabel : meta.label;
             const hasCoords = kiosk.hasValidCoords && kiosk.lat != null && kiosk.lng != null;
+            const attentionReasons = isKioskNeedsAttention(kiosk) || kiosk.hasSalesAnomaly ? getPopupAttentionReasons(kiosk) : [];
+            const attentionBlockHtml = attentionReasons.length > 0 ? `
+                <div class="rounded-xl bg-red-50/90 border border-red-200/90 p-2 space-y-1">
+                    <div class="text-[10px] font-extrabold uppercase tracking-wider text-red-700">Внимание</div>
+                    <div class="flex flex-wrap gap-1">
+                        ${attentionReasons.map(r => `<span class="px-1.5 py-0.5 rounded-md bg-white text-red-700 border border-red-200 text-[10px] font-bold leading-tight">${escapeHtml(r)}</span>`).join('')}
+                    </div>
+                </div>` : '';
             const adminControlsHtml = isAdminMode() ? `
                 <div class="pt-2.5 border-t border-slate-100">
                     <div class="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider mb-1.5">Управление киоском</div>
@@ -1336,122 +1472,111 @@
                         <button onclick="requestKioskCommand('${escapeHtml(kiosk.id)}', 'LOG_10', true)" class="py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-extrabold transition">ЛОГ</button>
                     </div>
                 </div>` : '';
-
             return `
                 <div class="p-3.5 space-y-2.5 text-slate-800">
                     <div class="pr-6">
                         <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Водомат №${escapeHtml(kiosk.id)}</div>
                         <div class="text-sm font-extrabold text-slate-900 leading-snug">${escapeHtml(kiosk.address)}</div>
                     </div>
-
                     <div class="flex items-center gap-1.5 flex-wrap text-[10px]">
                         <span class="px-1.5 py-0.5 rounded border font-bold ${kiosk.typeBadgeClass}">${escapeHtml(kiosk.kioskTypeLabel)}</span>
                         ${kiosk.simInfo ? `<span class="px-1.5 py-0.5 rounded border font-bold ${kiosk.simInfo.badgeClass}" title="SIM: ${escapeHtml(kiosk.simInfo.raw)}">${escapeHtml(kiosk.simInfo.label)}</span>` : ''}
                         ${kiosk.ipInfo ? `<span class="px-1.5 py-0.5 rounded border font-bold ${kiosk.ipInfo.badgeClass}">${escapeHtml(kiosk.ipInfo.label)}</span>` : ''}
                         ${shiftInfo ? `<span class="px-1.5 py-0.5 rounded text-white font-bold" style="background:${shiftInfo.plan.color};">Авто ${escapeHtml(shiftInfo.plan.plate || shiftInfo.plan.machineLabel)}</span>` : ''}
                     </div>
-
-                    <div class="flex items-center gap-1.5 flex-wrap text-[10px]">
-                        ${kiosk.temp !== null ? `<span class="px-1.5 py-0.5 rounded ${(kiosk.temp <= 3 || kiosk.temp >= 20) ? 'bg-red-100 text-red-700 border border-red-200 font-bold' : 'bg-sky-50 text-sky-700 font-semibold'}">${kiosk.temp}°C</span>` : ''}
-                        ${kiosk.soldSinceVisitLiters !== null ? `<span class="px-1.5 py-0.5 rounded ${kiosk.hasSalesAnomaly ? 'bg-red-100 text-red-800 border border-red-300' : 'bg-cyan-50 text-cyan-800'} font-semibold">Продано: ${kiosk.soldSinceVisitLiters} л</span>` : ''}
-                    </div>
-
+                    ${attentionBlockHtml}
                     <div class="space-y-1.5 pt-0.5">
                         <div class="flex items-center justify-between gap-2">
                             <span class="px-2 py-0.5 rounded-lg border text-[10px] font-bold ${meta.badgeBg}">${escapeHtml(statusText)}</span>
                             <span class="text-xs font-extrabold text-slate-900">${escapeHtml(kiosk.levelInfo.displayValue)}</span>
                         </div>
-                        <div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
-                            <div class="h-full rounded-full" style="width:${kiosk.levelInfo.percent}%; background:${meta.barColor};"></div>
-                        </div>
+                        <div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden"><div class="h-full rounded-full" style="width:${kiosk.levelInfo.percent}%; background:${meta.barColor};"></div></div>
                     </div>
-
                     <div class="text-[11px] space-y-1 pt-0.5">
-                        <div class="flex items-center justify-between">
-                            <span class="text-slate-500">Обновлено:</span>
-                            <span class="font-semibold text-slate-700">${escapeHtml(kiosk.timeInfo.formatted)}</span>
-                        </div>
+                        <div class="flex items-center justify-between"><span class="text-slate-500">Обновлено:</span><span class="font-semibold text-slate-700">${escapeHtml(kiosk.timeInfo.formatted)}</span></div>
                     </div>
-
                     ${hasCoords ? `
                         <div class="grid grid-cols-2 gap-2 pt-1">
                             <button onclick="openYandexRoute(${kiosk.lat}, ${kiosk.lng})" class="py-2 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-950 font-extrabold text-xs transition">Яндекс</button>
                             <button onclick="open2GisRoute(${kiosk.lat}, ${kiosk.lng})" class="py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs transition">2ГИС</button>
                         </div>` : ''}
-
                     ${adminControlsHtml}
                 </div>`;
         }
 
-        function renderMapMarkers() {
-            if (!map) return;
-            const useCluster = Boolean(state.clusteringEnabled && clusterGroup);
-            if (!useCluster) return renderVisiblePlainMarkers(state.filteredKiosks);
-
-            const targetIds = new Set();
-            const clusterBatchAdd = [];
-            const clusterBatchRemove = [];
-            const attentionBatchAdd = [];
-
-            for (let i = 0; i < state.filteredKiosks.length; i++) {
-                const k = state.filteredKiosks[i];
-                if (!k.hasValidCoords) continue;
-                targetIds.add(k.id);
-                const isAttention = isKioskNeedsAttention(k);
-                const mode = isAttention ? 'attention' : 'cluster';
-                const sig = getKioskMarkerSignature(k);
-                const existing = markersById[k.id];
-
-                if (existing && markerLayerModeById[k.id] === mode) {
-                    existing.setLatLng([k.lat, k.lng]);
-                    if (markerSignaturesById[k.id] !== sig) {
-                        existing.setIcon(buildMarkerIcon(k));
-                        existing.options.kioskStatus = k.status;
-                        markerSignaturesById[k.id] = sig;
-                        if (mode === 'cluster' && clusterGroup.refreshClusters) {
-                            clusterGroup.refreshClusters(existing);
-                        }
-                    }
-                } else {
-                    if (existing) {
-                        if (markerLayerModeById[k.id] === 'attention' && attentionMarkerGroup) attentionMarkerGroup.removeLayer(existing);
-                        else clusterBatchRemove.push(existing);
-                    }
-                    const marker = L.marker([k.lat, k.lng], {
-                        icon: buildMarkerIcon(k),
-                        kioskStatus: k.status,
-                        pane: isAttention ? 'attentionMarkerPane' : 'markerPane',
-                        zIndexOffset: isAttention ? 500 : 0
-                    });
-                    marker.bindPopup(() => buildPopupHtml(k), { maxWidth: 300 });
-                    markersById[k.id] = marker;
-                    markerSignaturesById[k.id] = sig;
-                    markerLayerModeById[k.id] = mode;
-                    if (isAttention) attentionBatchAdd.push(marker);
-                    else clusterBatchAdd.push(marker);
-                }
-            }
-
-            Object.keys(markersById).forEach((id) => {
-                if (!targetIds.has(id)) {
-                    const m = markersById[id];
-                    if (markerLayerModeById[id] === 'attention' && attentionMarkerGroup) attentionMarkerGroup.removeLayer(m);
-                    else clusterBatchRemove.push(m);
-                    delete markersById[id];
-                    delete markerSignaturesById[id];
-                    delete markerLayerModeById[id];
-                }
+        function attachMarkerPopupBehavior(marker, kiosk) {
+            marker.bindPopup(() => buildPopupHtml(kiosk), {
+                maxWidth: 300,
+                autoPan: true,
+                closeButton: true
             });
+            marker.off('click');
+            marker.on('click', () => {
+                state.selectedKioskId = kiosk.id;
+                marker.openPopup();
+            });
+        }
 
-            if (clusterBatchRemove.length && clusterGroup.removeLayers) clusterGroup.removeLayers(clusterBatchRemove);
-            else clusterBatchRemove.forEach(m => clusterGroup.removeLayer(m));
+        function renderMapMarkers(forceRebuild = false) {
+            if (!map || isRefreshingMarkers) return;
+            isRefreshingMarkers = true;
+            try {
+                const useCluster = Boolean(state.clusteringEnabled && clusterGroup);
+                const bounds = !useCluster && map.getBounds ? map.getBounds().pad(0.25) : null;
+                const openId = map._popup?._source?.options?.kioskId || state.selectedKioskId;
+                const desiredIds = new Set();
+                const clusterAdds = [], plainAdds = [], attentionAdds = [];
 
-            if (clusterBatchAdd.length && clusterGroup.addLayers) clusterGroup.addLayers(clusterBatchAdd);
-            else clusterBatchAdd.forEach(m => clusterGroup.addLayer(m));
+                for (let i = 0; i < state.filteredKiosks.length; i++) {
+                    const k = state.filteredKiosks[i];
+                    if (!k.hasValidCoords) continue;
+                    if (!useCluster && bounds && !bounds.contains([k.lat, k.lng]) && k.id !== openId) continue;
+                    desiredIds.add(k.id);
 
-            if (attentionBatchAdd.length && attentionMarkerGroup) {
-                if (attentionMarkerGroup.addLayers) attentionMarkerGroup.addLayers(attentionBatchAdd);
-                else attentionBatchAdd.forEach(m => attentionMarkerGroup.addLayer(m));
+                    const isAttention = isKioskNeedsAttention(k);
+                    const targetMode = isAttention ? 'attention' : (useCluster ? 'cluster' : 'plain');
+                    const sig = getKioskMarkerSignature(k);
+                    let marker = markersById[k.id];
+
+                    if (!marker || forceRebuild || markerSignaturesById[k.id] !== sig || markerLayerModeById[k.id] !== targetMode) {
+                        if (marker) {
+                            clusterGroup?.removeLayer(marker);
+                            plainMarkerGroup?.removeLayer(marker);
+                            attentionMarkerGroup?.removeLayer(marker);
+                        }
+                        marker = L.marker([k.lat, k.lng], {
+                            icon: buildMarkerIcon(k),
+                            kioskStatus: k.status,
+                            kioskId: k.id,
+                            pane: isAttention ? 'attentionMarkerPane' : 'markerPane'
+                        });
+                        attachMarkerPopupBehavior(marker, k);
+                        markersById[k.id] = marker;
+                        markerSignaturesById[k.id] = sig;
+                        markerLayerModeById[k.id] = targetMode;
+                        if (targetMode === 'attention') attentionAdds.push(marker);
+                        else if (targetMode === 'cluster') clusterAdds.push(marker);
+                        else plainAdds.push(marker);
+                    }
+                }
+
+                Object.keys(markersById).forEach((id) => {
+                    if (!desiredIds.has(id)) {
+                        const old = markersById[id];
+                        clusterGroup?.removeLayer(old);
+                        plainMarkerGroup?.removeLayer(old);
+                        attentionMarkerGroup?.removeLayer(old);
+                        delete markersById[id];
+                        delete markerSignaturesById[id];
+                        delete markerLayerModeById[id];
+                    }
+                });
+
+                if (clusterAdds.length > 0 && clusterGroup) clusterGroup.addLayers(clusterAdds);
+                if (plainAdds.length > 0 && plainMarkerGroup) plainAdds.forEach(m => plainMarkerGroup.addLayer(m));
+                if (attentionAdds.length > 0 && attentionMarkerGroup) attentionAdds.forEach(m => attentionMarkerGroup.addLayer(m));
+            } finally {
+                isRefreshingMarkers = false;
             }
         }
 
@@ -1461,7 +1586,8 @@
             container.innerHTML = '';
             state.renderedListCount = 0;
             if (state.filteredKiosks.length === 0) {
-                container.innerHTML = `<div class="text-center py-10 px-4"><p class="text-sm font-bold text-slate-700">Киоски не найдены</p><p class="text-xs text-slate-500 mt-1">Попробуйте изменить фильтр или поисковый запрос</p></div>`;
+                container.innerHTML = `<div class="text-center py-10 px-4"><div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-2.5"><i data-lucide="search-x" class="w-6 h-6"></i></div><p class="text-sm font-bold text-slate-700">Киоски не найдены</p><p class="text-xs text-slate-500 mt-1">Попробуйте изменить фильтр или поисковый запрос</p></div>`;
+                if (window.lucide) window.lucide.createIcons();
                 return;
             }
             appendNextListBatch();
@@ -1474,14 +1600,17 @@
             const end = Math.min(start + LIST_BATCH_SIZE, state.filteredKiosks.length);
             if (start >= end) return;
             const fragment = document.createDocumentFragment();
+
             for (let i = start; i < end; i++) {
                 const k = state.filteredKiosks[i];
                 const meta = STATUS_META[k.status] || STATUS_META.full;
                 const shiftInfo = getAssignedShiftPlanInfo(k.id);
                 const monProblems = k.problems || [];
+
                 const card = document.createElement('div');
                 card.className = 'bg-white hover:border-sky-300 border border-slate-200/90 rounded-2xl p-3 shadow-2xs transition cursor-pointer flex items-center gap-3 active:scale-[0.99]';
                 card.onclick = () => focusKioskOnMap(k.id);
+
                 card.innerHTML = `
                     <div class="w-11 h-14 rounded-xl bg-slate-100 border border-slate-200 relative overflow-hidden shrink-0 flex items-end">
                         <div class="tank-fill w-full" style="height:${k.levelInfo.percent}%; background:${meta.barColor};"></div>
@@ -1509,6 +1638,7 @@
                             <span class="text-[11px] text-slate-400 truncate">${escapeHtml(k.timeInfo.formatted)}</span>
                         </div>
                         ${monProblems.length > 0 ? `<div class="mt-1.5 flex flex-wrap gap-1">${monProblems.map(p => `<span class="px-1.5 py-0.5 rounded bg-red-50 text-red-700 border border-red-200 text-[10px] font-semibold">${escapeHtml(p)}</span>`).join('')}</div>` : ''}
+                        ${!k.hasValidCoords ? '<div class="mt-1 text-[10px] font-semibold text-purple-600">Нет координат на карте</div>' : ''}
                     </div>`;
                 fragment.appendChild(card);
             }
@@ -1516,19 +1646,28 @@
             state.renderedListCount = end;
         }
 
-        function handleListScroll(el) { if (el.scrollTop + el.clientHeight >= el.scrollHeight - 180) appendNextListBatch(); }
+        function handleListScroll(el) {
+            if (el.scrollTop + el.clientHeight >= el.scrollHeight - 180) appendNextListBatch();
+        }
 
         function focusKioskOnMap(id) {
             state.selectedKioskId = id;
             const kiosk = state.kiosks.find(item => item.id === id);
-            if (!kiosk || !kiosk.hasValidCoords || !map) return showToast('У этой точки не заполнены координаты', 'warning');
+            if (!kiosk || !kiosk.hasValidCoords || !map) {
+                showToast('У этой точки не заполнены координаты', 'warning');
+                return;
+            }
             if (window.innerWidth < 1024) toggleMobileSheet(false);
+            closeAllPopupsExcept(null);
             const marker = markersById[id];
-            if (state.clusteringEnabled && clusterGroup && map.hasLayer(clusterGroup) && marker) {
+            if (state.clusteringEnabled && clusterGroup && map.hasLayer(clusterGroup) && marker && markerLayerModeById[id] === 'cluster') {
                 clusterGroup.zoomToShowLayer(marker, () => marker.openPopup());
             } else {
                 map.setView([kiosk.lat, kiosk.lng], Math.max(map.getZoom(), 15), { animate: true });
-                setTimeout(() => markersById[id]?.openPopup(), 150);
+                setTimeout(() => {
+                    const m = markersById[id];
+                    if (m) m.openPopup();
+                }, 150);
             }
         }
 
@@ -1538,46 +1677,81 @@
             document.getElementById('refreshIntervalSelect').value = String(state.refreshIntervalSec);
             openModal('sheetsModal');
         }
-        function resetDefaultSheetUrl() { document.getElementById('sheetUrlInput').value = DEFAULT_SHEET_URL; }
+
+        function resetDefaultSheetUrl() {
+            document.getElementById('sheetUrlInput').value = DEFAULT_SHEET_URL;
+        }
+
         function saveSheetsSettings() {
             const urlVal = (document.getElementById('sheetUrlInput')?.value || '').trim();
             const secVal = parseInt(document.getElementById('refreshIntervalSelect')?.value || '60', 10);
             const proxyVal = (document.getElementById('kioskProxyUrlInput')?.value || '').trim();
             if (!urlVal) return showToast('Укажите ссылку на Google Таблицу', 'error');
-            state.sheetUrl = urlVal; state.kioskProxyUrl = proxyVal; state.refreshIntervalSec = isNaN(secVal) ? 60 : secVal; state.hasFittedInitialBounds = false;
-            sheetParseCache.timestamp = 0;
+            if (proxyVal && !/^https?:\/\//i.test(proxyVal)) return showToast('URL прокси должен начинаться с https:// или http://', 'error');
+            state.sheetUrl = urlVal;
+            state.kioskProxyUrl = proxyVal;
+            state.refreshIntervalSec = isNaN(secVal) ? 60 : secVal;
+            state.hasFittedInitialBounds = false;
+            sheetParseCache = { hash: null, kiosks: null, unmatched: null, timestamp: 0 };
             localStorage.setItem(STORAGE_KEYS.SHEET_URL, state.sheetUrl);
             localStorage.setItem(STORAGE_KEYS.KIOSK_PROXY_URL, state.kioskProxyUrl);
             localStorage.setItem(STORAGE_KEYS.REFRESH_SEC, String(state.refreshIntervalSec));
-            closeModal('sheetsModal'); setupAutoRefreshTimer(); fetchGoogleSheetData(false);
+            closeModal('sheetsModal');
+            setupAutoRefreshTimer();
+            fetchGoogleSheetData(false);
         }
+
         function setupAutoRefreshTimer() {
-            if (state.refreshTimerId) clearInterval(state.refreshTimerId);
+            if (state.refreshTimerId) {
+                clearInterval(state.refreshTimerId);
+                state.refreshTimerId = null;
+            }
             if (state.refreshIntervalSec > 0) {
                 state.refreshTimerId = setInterval(() => {
                     if (document.hidden) {
-                        state.pendingRefreshWhileHidden = true;
+                        state.pendingRefreshOnVisible = true;
                         return;
                     }
-                    fetchGoogleSheetData(true);
+                    if (typeof fetchGoogleSheetData === 'function') fetchGoogleSheetData(true);
                 }, state.refreshIntervalSec * 1000);
             }
         }
 
-        function openDebugModal() { document.getElementById('debugSearchInput').value = ''; renderDebugTable(''); openModal('debugModal'); }
+        function openDebugModal() {
+            const searchEl = document.getElementById('debugSearchInput');
+            if (searchEl) searchEl.value = '';
+            renderDebugTable('');
+            openModal('debugModal');
+        }
+
         function renderDebugTable(query) {
             const tbody = document.getElementById('debugTableBody');
             const summary = document.getElementById('debugModalSummary');
             if (!tbody) return;
             const q = (query || '').trim().toLowerCase();
             const items = state.unmatchedSheetList.filter(item => !q || `${item.id} ${item.address}`.toLowerCase().includes(q));
-            if (summary) summary.textContent = items.length === 0 ? 'Все активные строки имеют координаты' : `Строк без координат: ${items.length}`;
-            tbody.innerHTML = items.map(item => `<tr class="hover:bg-slate-50"><td class="py-2.5 px-4 font-bold">${escapeHtml(item.id)}</td><td class="py-2.5 px-4">${escapeHtml(item.address)}</td><td class="py-2.5 px-4">${escapeHtml(item.level)}</td><td class="py-2.5 px-4 text-purple-600">${escapeHtml(item.reason)}</td></tr>`).join('');
+            if (summary) {
+                summary.textContent = state.unmatchedSheetList.length === 0
+                    ? 'Все активные строки таблицы имеют корректные координаты'
+                    : `Найдено активных строк без координат: ${state.unmatchedSheetList.length}`;
+            }
+            tbody.innerHTML = items.length === 0
+                ? `<tr><td colspan="4" class="py-8 text-center text-slate-400 font-medium">${state.unmatchedSheetList.length === 0 ? 'Отлично! У всех активных киосков заполнены Широта и Долгота.' : 'Ничего не найдено по запросу'}</td></tr>`
+                : items.map(item => `<tr class="hover:bg-slate-50"><td class="py-2.5 px-4 font-bold text-slate-900">${escapeHtml(item.id)}</td><td class="py-2.5 px-4 text-slate-700">${escapeHtml(item.address)}</td><td class="py-2.5 px-4 font-semibold text-slate-800">${escapeHtml(item.level)}</td><td class="py-2.5 px-4 text-purple-600">${escapeHtml(item.reason)}</td></tr>`).join('');
         }
+
         function exportUnmatchedCsv() {
-            const lines = ['ID;Адрес;Уровень;Причина', ...state.unmatchedSheetList.map(i => [i.id, i.address, i.level, i.reason].map(v => `"${String(v || '').replace(/"/g, '""')}"`).join(';'))];
+            if (state.unmatchedSheetList.length === 0) return showToast('Нет строк без координат для выгрузки', 'info');
+            const lines = ['ID;Адрес;Уровень;Причина'];
+            state.unmatchedSheetList.forEach(item => {
+                const safe = (v) => `"${String(v || '').replace(/"/g, '""')}"`;
+                lines.push([safe(item.id), safe(item.address), safe(item.level), safe(item.reason)].join(';'));
+            });
             const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
-            const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = 'kiosks-without-coords.csv'; a.click(); URL.revokeObjectURL(url);
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url; a.download = 'kiosks-without-coords.csv'; a.click();
+            URL.revokeObjectURL(url);
         }
 
         function initMobileSheetTouchGestures() {
@@ -1588,25 +1762,34 @@
             handle.addEventListener('touchend', (e) => {
                 if (!e.changedTouches?.[0]) return;
                 const deltaY = e.changedTouches[0].clientY - startY;
-                if (deltaY < -30) toggleMobileSheet(true); else if (deltaY > 30) toggleMobileSheet(false);
+                if (deltaY < -30) toggleMobileSheet(true);
+                else if (deltaY > 30) toggleMobileSheet(false);
             }, { passive: true });
         }
 
         function extractSheetId(url) { return String(url || '').match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/)?.[1] || null; }
+
         function parseCsvRows(csvText) {
-            const rows = []; let row = [], val = '', inQuotes = false;
+            const rows = [];
+            let currentRow = [], currentVal = '', inQuotes = false;
             for (let i = 0; i < csvText.length; i++) {
                 const ch = csvText[i], next = csvText[i + 1];
-                if (inQuotes) { if (ch === '"' && next === '"') { val += '"'; i++; } else if (ch === '"') inQuotes = false; else val += ch; }
-                else if (ch === '"') inQuotes = true;
-                else if (ch === ',') { row.push(val.trim()); val = ''; }
-                else if (ch === '\r' && next === '\n') { row.push(val.trim()); rows.push(row); row = []; val = ''; i++; }
-                else if (ch === '\n' || ch === '\r') { row.push(val.trim()); rows.push(row); row = []; val = ''; }
-                else val += ch;
+                if (inQuotes) {
+                    if (ch === '"' && next === '"') { currentVal += '"'; i++; }
+                    else if (ch === '"') inQuotes = false;
+                    else currentVal += ch;
+                } else {
+                    if (ch === '"') inQuotes = true;
+                    else if (ch === ',') { currentRow.push(currentVal.trim()); currentVal = ''; }
+                    else if (ch === '\r' && next === '\n') { currentRow.push(currentVal.trim()); rows.push(currentRow); currentRow = []; currentVal = ''; i++; }
+                    else if (ch === '\n' || ch === '\r') { currentRow.push(currentVal.trim()); rows.push(currentRow); currentRow = []; currentVal = ''; }
+                    else currentVal += ch;
+                }
             }
-            if (val.length || row.length) { row.push(val.trim()); rows.push(row); }
+            if (currentVal.length > 0 || currentRow.length > 0) { currentRow.push(currentVal.trim()); rows.push(currentRow); }
             return rows;
         }
+
         function parseTruckAccess(rawVal) {
             const s = String(rawVal || '').trim();
             if (!s || /все/i.test(s)) return { label: 'Все', maxTonnage: 10 };
@@ -1615,6 +1798,7 @@
             if (/4/.test(s)) return { label: '4', maxTonnage: 4 };
             return { label: s, maxTonnage: 10 };
         }
+
         function parseSimOperator(rawSim) {
             const str = String(rawSim || '').trim();
             if (!str) return null;
@@ -1622,6 +1806,7 @@
             if (str.includes('970147')) return { label: 'NextMobile', badgeClass: 'bg-blue-100 text-blue-800 border-blue-200', raw: str };
             return { label: 'Другое', badgeClass: 'bg-lime-100 text-lime-800 border-lime-300', raw: str };
         }
+
         function parseIpOwner(rawIp) {
             const str = String(rawIp || '').trim();
             if (!str) return null;
@@ -1630,83 +1815,98 @@
             if (upper.includes('ТОЛ')) return { label: 'ТОЛ', badgeClass: 'bg-orange-100 text-orange-800 border-orange-200', raw: str };
             return { label: str, badgeClass: 'bg-slate-100 text-slate-700 border-slate-200', raw: str };
         }
+
         function parseLevelInfo(rawLevel, capacity) {
-            const str = String(rawLevel || '').trim(), upper = str.toUpperCase(), cap = capacity || DEFAULT_TANK_CAPACITY;
-            if (TEXT_LEVEL_PERCENT[upper] !== undefined) { const pct = TEXT_LEVEL_PERCENT[upper]; return { percent: pct, liters: Math.round((pct / 100) * cap), displayValue: `${upper} (${pct}%)`, isNumeric: false }; }
+            const str = String(rawLevel || '').trim();
+            const upper = str.toUpperCase();
+            const cap = capacity || DEFAULT_TANK_CAPACITY;
+            if (TEXT_LEVEL_PERCENT[upper] !== undefined) {
+                const pct = TEXT_LEVEL_PERCENT[upper];
+                return { percent: pct, liters: Math.round((pct / 100) * cap), displayValue: `${upper} (${pct}%)`, isNumeric: false };
+            }
             const num = parseFloat(str.replace(',', '.').replace(/[^\d.-]/g, ''));
-            if (!isNaN(num)) { const pct = Math.max(0, Math.min(100, Math.round((num / cap) * 100))); return { percent: pct, liters: Math.round(num), displayValue: `${Math.round(num)} л (${pct}%)`, isNumeric: true }; }
+            if (!isNaN(num)) {
+                const pct = Math.max(0, Math.min(100, Math.round((num / cap) * 100)));
+                return { percent: pct, liters: Math.round(num), displayValue: `${Math.round(num)} л (${pct}%)`, isNumeric: true };
+            }
             return { percent: 0, liters: 0, displayValue: str || '—', isNumeric: false };
         }
+
         function evaluateUpdateTime(timeRaw, dateRaw) {
             const tStr = String(timeRaw || '').trim(), dStr = String(dateRaw || '').trim();
             if (!tStr && !dStr) return { isOffline: false, formatted: 'нет данных', minutesAgo: 0 };
-            const now = new Date(); let year = now.getFullYear(), month = now.getMonth(), day = now.getDate();
+            const now = new Date();
+            let year = now.getFullYear(), month = now.getMonth(), day = now.getDate();
             const dm = dStr.match(/(\d{1,2})[.\-/](\d{1,2})[.\-/](\d{2,4})/);
-            if (dm) { day = +dm[1]; month = +dm[2] - 1; year = +dm[3] < 100 ? +dm[3] + 2000 : +dm[3]; }
+            if (dm) { day = +dm[1]; month = +dm[2] - 1; year = +dm[3]; if (year < 100) year += 2000; }
+            let hours = 0, mins = 0;
             const tm = tStr.match(/(\d{1,2}):(\d{2})/);
-            const diffMin = Math.round((Date.now() - new Date(year, month, day, tm ? +tm[1] : 0, tm ? +tm[2] : 0).getTime()) / 60000);
+            if (tm) { hours = +tm[1]; mins = +tm[2]; }
+            const diffMin = Math.round((Date.now() - new Date(year, month, day, hours, mins).getTime()) / 60000);
             return { isOffline: !isNaN(diffMin) && diffMin > OFFLINE_THRESHOLD_MINUTES, minutesAgo: isNaN(diffMin) ? 0 : diffMin, formatted: [dStr, tStr].filter(Boolean).join(' ') || '—' };
         }
-        function getAssignedShiftPlanInfo(kioskId) {
-            return getAssignedShiftMap().get(kioskId) || null;
+
+        function setFilter(filterKey) {
+            state.currentFilter = filterKey || 'all';
+            updateKpiAndFilterCounts();
+            applyFilters();
         }
-        function setFilter(filterKey) { state.currentFilter = filterKey || 'all'; updateKpiAndFilterCounts(); applyFilters(); }
-        function handleSearchInput(val) { state.searchQuery = String(val || '').trim(); document.getElementById('clearSearchBtn')?.classList.toggle('hidden', !state.searchQuery.length); applyFilters(); }
-        function clearSearch() { const i = document.getElementById('searchInput'); if (i) i.value = ''; handleSearchInput(''); }
+
+        function handleSearchInput(val) {
+            state.searchQuery = String(val || '').trim();
+            document.getElementById('clearSearchBtn')?.classList.toggle('hidden', state.searchQuery.length === 0);
+            applyFilters();
+        }
+
+        function clearSearch() {
+            const input = document.getElementById('searchInput');
+            if (input) input.value = '';
+            handleSearchInput('');
+        }
+
         function applyFilters() {
-            const q = state.searchQuery.toLowerCase(), f = state.currentFilter;
+            const q = (state.searchQuery || '').toLowerCase();
+            const f = state.currentFilter || 'all';
             state.filteredKiosks = state.kiosks.filter(k => {
-                if (f === 'attention' && !((k.problems?.length > 0) || k.status === 'offline')) return false;
+                if (f === 'attention' && !((k.problems && k.problems.length > 0) || k.status === 'offline')) return false;
                 if (f === 'anomaly' && !k.hasSalesAnomaly) return false;
                 if (f === 'critical' && k.status !== 'critical') return false;
                 if (f === 'low' && k.status !== 'low') return false;
                 if (f === 'offline' && k.status !== 'offline') return false;
-                return !q || `${k.id} ${k.address} ${k.direction}`.toLowerCase().includes(q);
+                if (q && !`${k.id} ${k.address} ${k.direction}`.toLowerCase().includes(q)) return false;
+                return true;
             });
-            renderMapMarkers(); resetAndRenderKioskList();
+            renderMapMarkers(false);
+            resetAndRenderKioskList();
         }
+
         function fitAllMarkers() {
             if (!map) return;
             const source = state.filteredKiosks.length > 0 ? state.filteredKiosks : state.kiosks;
             const coords = source.filter(k => k.hasValidCoords).map(k => [k.lat, k.lng]);
             if (coords.length > 0) map.fitBounds(coords, { padding: [36, 36], maxZoom: 14 });
         }
-        function computeKioskStats() {
-            const key = state.kiosks.map(k => `${k.id}:${k.status}:${k.levelInfo?.percent ?? 0}:${k.hasSalesAnomaly ? 1 : 0}:${k.problems?.length ?? 0}`).join('|');
-            if (key === cachedStatsKey && cachedStatsResult) return cachedStatsResult;
-            const total = state.kiosks.length;
-            let attentionCount = 0, criticalCount = 0, lowCount = 0, offlineCount = 0, anomalyCount = 0, sumPct = 0;
-            for (let i = 0; i < total; i++) {
-                const k = state.kiosks[i];
-                sumPct += k.levelInfo.percent;
-                if (k.status === 'critical') criticalCount++;
-                if (k.status === 'low') lowCount++;
-                if (k.status === 'offline') offlineCount++;
-                if (k.hasSalesAnomaly) anomalyCount++;
-                if ((k.problems?.length > 0) || k.status === 'offline') attentionCount++;
-            }
-            const avgPct = total > 0 ? Math.round(sumPct / total) : 0;
-            cachedStatsKey = key;
-            cachedStatsResult = { total, attentionCount, criticalCount, lowCount, offlineCount, anomalyCount, avgPct };
-            return cachedStatsResult;
-        }
 
         function updateKpiAndFilterCounts() {
-            const stats = computeKioskStats();
-            const { total, attentionCount, criticalCount, lowCount, offlineCount, anomalyCount, avgPct } = stats;
-            document.getElementById('statTotal').textContent = String(total);
-            document.getElementById('statAttention').textContent = String(attentionCount);
-            document.getElementById('statAvgLevel').textContent = `${avgPct}%`;
-            document.getElementById('mobileSheetBadgeCount').textContent = String(total);
-            document.getElementById('mobileSheetAttentionBadge').textContent = `${attentionCount} вним.`;
-            const countsMap = { all: total, attention: attentionCount, critical: criticalCount, low: lowCount, offline: offlineCount, anomaly: anomalyCount };
+            const s = computeKioskStats(state.kiosks);
+            const setText = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = String(v); };
+            setText('statTotal', s.total);
+            setText('statAttention', s.attentionCount);
+            setText('statAvgLevel', `${s.avgPct}%`);
+            setText('mobileSheetBadgeCount', s.total);
+            setText('mobileSheetAttentionBadge', `${s.attentionCount} вним.`);
+            const countsMap = { all: s.total, attention: s.attentionCount, critical: s.criticalCount, low: s.lowCount, offline: s.offlineCount, anomaly: s.anomalyCount };
             document.querySelectorAll('#filterButtonsContainer .filter-pill').forEach(btn => {
                 const key = btn.getAttribute('data-filter');
                 const countEl = btn.querySelector('.filter-count');
                 if (countEl && countsMap[key] !== undefined) countEl.textContent = String(countsMap[key]);
                 const isActive = key === state.currentFilter;
-                btn.classList.toggle('bg-sky-600', isActive); btn.classList.toggle('text-white', isActive); btn.classList.toggle('border-sky-600', isActive);
-                btn.classList.toggle('bg-white', !isActive); btn.classList.toggle('text-slate-700', !isActive); btn.classList.toggle('border-slate-200', !isActive);
+                btn.classList.toggle('bg-sky-600', isActive);
+                btn.classList.toggle('text-white', isActive);
+                btn.classList.toggle('border-sky-600', isActive);
+                btn.classList.toggle('bg-white', !isActive);
+                btn.classList.toggle('text-slate-700', !isActive);
+                btn.classList.toggle('border-slate-200', !isActive);
             });
         }
 
@@ -1718,11 +1918,20 @@
             const idxAddr = findCol(['адрес', 'назв', 'улиц']);
             const idxLevel = findCol(['уров', 'остат', 'литр', 'объем']);
             let idxType = findCol(['тип', 'емкост', 'ёмкост', 'бак', 'модел', 'макс']);
-            const idxTime = findCol(['время']), idxDate = findCol(['дата']);
+            const idxTime = findCol(['время']);
+            const idxDate = findCol(['дата']);
             let idxExcl = findCol(['исключ', 'скрыт', 'блок', 'excl', 'ignore']);
-            const idxDir = findCol(['направл', 'район', 'ветка']), idxAuto = findCol(['авто', 'машин', 'тоннаж']), idxAvr = findCol(['avr', 'средн', 'расход']);
-            let idxSold = findCol(['продан', 'посещен', 'счетчик', 'счётчик']), idxSim = findCol(['сим', 'sim', 'iccid', 'оператор']), idxIp = findCol(['ип', 'предприним', 'юридич', 'владел']), idxTemp = findCol(['темп', 'temp', '°c', 't°']);
-            const idxErr = findCol(['ошиб', 'err']), idxTasks = findCol(['задач']), idxLat = findCol(['широт', 'lat']), idxLng = findCol(['долгот', 'lng', 'lon']);
+            const idxDir = findCol(['направл', 'район', 'ветка']);
+            const idxAuto = findCol(['авто', 'машин', 'тоннаж']);
+            const idxAvr = findCol(['avr', 'средн', 'расход']);
+            let idxSold = findCol(['продан', 'посещен', 'счетчик', 'счётчик']);
+            let idxSim = findCol(['сим', 'sim', 'iccid', 'оператор']);
+            let idxIp = findCol(['ип', 'предприним', 'юридич', 'владел']);
+            let idxTemp = findCol(['темп', 'temp', '°c', 't°']);
+            const idxErr = findCol(['ошиб', 'err']);
+            const idxTasks = findCol(['задач']);
+            const idxLat = findCol(['широт', 'lat']);
+            const idxLng = findCol(['долгот', 'lng', 'lon']);
             if (idxType === -1 && headers.length > 4) idxType = 4;
             if (idxExcl === -1 && headers.length > 7) idxExcl = 7;
             if (idxSold === -1 && headers.length > 16) idxSold = 16;
@@ -1732,220 +1941,550 @@
 
             const kiosks = [], unmatched = [];
             for (let i = 1; i < rows.length; i++) {
-                const row = rows[i]; if (!row?.length) continue;
-                const id = String(row[idxId] || '').trim(); if (!id) continue;
-                if (idxExcl !== -1) { const exVal = String(row[idxExcl] || '').trim().toLowerCase(); if (exVal && !['0', '0.0', 'нет', 'no', 'false', '-'].includes(exVal)) continue; }
+                const row = rows[i];
+                if (!row || row.length === 0) continue;
+                const id = String(row[idxId] || '').trim();
+                if (!id) continue;
+                if (idxExcl !== -1) {
+                    const exVal = String(row[idxExcl] || '').trim().toLowerCase();
+                    if (exVal && !['0', '0.0', 'нет', 'no', 'false', '-'].includes(exVal)) continue;
+                }
                 const address = idxAddr !== -1 && row[idxAddr] ? String(row[idxAddr]).trim() : `Киоск №${id}`;
                 const rawTypeStr = idxType !== -1 && row[idxType] ? String(row[idxType]).trim() : '';
                 const parsedCapMatch = rawTypeStr.match(/\d{3,4}/);
                 const tankCapacity = parsedCapMatch ? parseInt(parsedCapMatch[0], 10) : DEFAULT_TANK_CAPACITY;
-                const typeBadgeClass = tankCapacity === 1500 ? 'bg-sky-100 text-sky-800 border-sky-200' : (tankCapacity === 2000 ? 'bg-orange-100 text-orange-800 border-orange-200' : (tankCapacity >= 3000 ? 'bg-emerald-100 text-emerald-800 border-emerald-200' : 'bg-slate-100 text-slate-700 border-slate-200'));
+                const kioskTypeLabel = rawTypeStr || `${tankCapacity}`;
+                let typeBadgeClass = 'bg-slate-100 text-slate-700 border-slate-200';
+                if (tankCapacity === 1500) typeBadgeClass = 'bg-sky-100 text-sky-800 border-sky-200';
+                else if (tankCapacity === 2000) typeBadgeClass = 'bg-orange-100 text-orange-800 border-orange-200';
+                else if (tankCapacity >= 3000) typeBadgeClass = 'bg-emerald-100 text-emerald-800 border-emerald-200';
+
                 const levelInfo = parseLevelInfo(idxLevel !== -1 ? row[idxLevel] : '', tankCapacity);
                 const timeInfo = evaluateUpdateTime(idxTime !== -1 ? row[idxTime] : '', idxDate !== -1 ? row[idxDate] : '');
                 const direction = idxDir !== -1 && row[idxDir] ? String(row[idxDir]).trim() : 'Без направления';
                 const truckAccess = parseTruckAccess(idxAuto !== -1 ? row[idxAuto] : 'Все');
                 const avrDailyLiters = idxAvr !== -1 ? (parseFloat(String(row[idxAvr] || '0').replace(',', '.')) || 0) : 0;
                 let soldSinceVisitLiters = null;
-                if (idxSold !== -1 && row[idxSold] !== undefined && row[idxSold] !== '') { const s = parseFloat(String(row[idxSold]).replace(',', '.').replace(/[^\d.-]/g, '')); if (!isNaN(s)) soldSinceVisitLiters = Math.round(s); }
+                if (idxSold !== -1 && row[idxSold] !== undefined && row[idxSold] !== '') {
+                    const parsedSold = parseFloat(String(row[idxSold]).replace(',', '.').replace(/[^\d.-]/g, ''));
+                    if (!isNaN(parsedSold)) soldSinceVisitLiters = Math.round(parsedSold);
+                }
                 const simInfo = idxSim !== -1 ? parseSimOperator(row[idxSim]) : null;
                 const ipInfo = idxIp !== -1 ? parseIpOwner(row[idxIp]) : null;
-                const hasSalesAnomaly = soldSinceVisitLiters !== null && Math.abs(soldSinceVisitLiters - Math.max(0, tankCapacity - levelInfo.liters)) > (tankCapacity * 0.20);
-                let temp = null; const problems = [];
-                if (idxTemp !== -1 && row[idxTemp] !== undefined && row[idxTemp] !== '') { const t = parseFloat(String(row[idxTemp]).trim().replace(',', '.').replace(/[^\d.-]/g, '')); if (!isNaN(t)) { temp = t; if (t <= 3 || t >= 20) problems.push(`Темп: ${t}°C`); } }
-                if (idxErr !== -1 && row[idxErr]) { const errStr = String(row[idxErr]).trim(); if (errStr.replace(/[*0\s\-_]/g, '').toLowerCase() && !['1', 'нет', 'no', 'ok', 'none'].includes(errStr.replace(/[*0\s\-_]/g, '').toLowerCase())) problems.push(`Ошибка: ${errStr}`); }
+                const expectedSold = Math.max(0, tankCapacity - levelInfo.liters);
+                const hasSalesAnomaly = soldSinceVisitLiters !== null && Math.abs(soldSinceVisitLiters - expectedSold) > (tankCapacity * 0.20);
+
+                let temp = null;
+                const problems = [];
+                if (idxTemp !== -1 && row[idxTemp] !== undefined && row[idxTemp] !== '') {
+                    const t = parseFloat(String(row[idxTemp]).trim().replace(',', '.').replace(/[^\d.-]/g, ''));
+                    if (!isNaN(t)) { temp = t; if (t <= 3 || t >= 20) problems.push(`Темп: ${t}°C`); }
+                }
+                if (idxErr !== -1 && row[idxErr]) {
+                    const errStr = String(row[idxErr]).trim();
+                    const cleanedErr = errStr.replace(/[*0\s\-_]/g, '').toLowerCase();
+                    if (cleanedErr && !['1', 'нет', 'no', 'ok', 'none'].includes(cleanedErr)) problems.push(`Ошибка: ${errStr}`);
+                }
                 if (idxTasks !== -1 && row[idxTasks] && String(row[idxTasks]).trim()) problems.push(`📋 ${String(row[idxTasks]).trim()}`);
+
                 let status = 'full';
-                if (timeInfo.isOffline) status = 'offline'; else if (levelInfo.liters < 200 || levelInfo.percent === 0) status = 'critical'; else if (levelInfo.percent < 40) status = 'low'; else if (levelInfo.percent < 80) status = 'medium';
+                if (timeInfo.isOffline) status = 'offline';
+                else if (levelInfo.liters < 200 || levelInfo.percent === 0) status = 'critical';
+                else if (levelInfo.percent < 40) status = 'low';
+                else if (levelInfo.percent < 80) status = 'medium';
+
+                const refillNeedLiters = Math.max(0, Math.round(tankCapacity * TARGET_FILL_RATIO) - levelInfo.liters);
                 const latRaw = idxLat !== -1 ? parseFloat(String(row[idxLat] || '').replace(',', '.')) : NaN;
                 const lngRaw = idxLng !== -1 ? parseFloat(String(row[idxLng] || '').replace(',', '.')) : NaN;
                 const hasValidCoords = !isNaN(latRaw) && !isNaN(lngRaw) && Math.abs(latRaw) > 0.1 && Math.abs(lngRaw) > 0.1;
+
                 if (!hasValidCoords) unmatched.push({ id, address, level: levelInfo.displayValue, reason: 'Не заполнены координаты' });
-                kiosks.push({ id, address, tankCapacity, kioskTypeLabel: rawTypeStr || `${tankCapacity}`, typeBadgeClass, direction, truckAccess, avrDailyLiters, soldSinceVisitLiters, hasSalesAnomaly, simInfo, ipInfo, temp, levelInfo, timeInfo, problems, status, lat: hasValidCoords ? latRaw : null, lng: hasValidCoords ? lngRaw : null, hasValidCoords, refillNeedLiters: Math.max(0, Math.round(tankCapacity * TARGET_FILL_RATIO) - levelInfo.liters) });
+                kiosks.push({
+                    id, address, tankCapacity, kioskTypeLabel, typeBadgeClass, direction, truckAccess,
+                    avrDailyLiters, soldSinceVisitLiters, hasSalesAnomaly, simInfo, ipInfo, temp, levelInfo, timeInfo, problems, status,
+                    lat: hasValidCoords ? latRaw : null, lng: hasValidCoords ? lngRaw : null, hasValidCoords, refillNeedLiters
+                });
             }
+
             state.unmatchedSheetList = unmatched;
-            const debugCountEl = document.getElementById('debugUnmatchedCount'); if (debugCountEl) debugCountEl.textContent = String(unmatched.length);
-            const debugHeaderBtn = document.getElementById('debugHeaderBtn'); if (debugHeaderBtn) { const showDebug = isAdminMode() && unmatched.length > 0; debugHeaderBtn.classList.toggle('hidden', !showDebug); debugHeaderBtn.classList.toggle('inline-flex', showDebug); }
+            const debugCountEl = document.getElementById('debugUnmatchedCount');
+            if (debugCountEl) debugCountEl.textContent = String(unmatched.length);
+            const debugHeaderBtn = document.getElementById('debugHeaderBtn');
+            if (debugHeaderBtn) {
+                const showDebug = isAdminMode() && unmatched.length > 0;
+                debugHeaderBtn.classList.toggle('hidden', !showDebug);
+                debugHeaderBtn.classList.toggle('inline-flex', showDebug);
+            }
             return kiosks;
         }
 
         async function fetchGoogleSheetData(isSilent = false) {
-            const refreshIcon = document.getElementById('refreshIcon'); if (refreshIcon) refreshIcon.classList.add('animate-spin-fast');
+            const refreshIcon = document.getElementById('refreshIcon');
+            if (refreshIcon) refreshIcon.classList.add('animate-spin-fast');
+
+            const fetchCsvWithFallback = (sheetId) => new Promise((resolve, reject) => {
+                const endpoints = [
+                    `https://docs.google.com/spreadsheets/d/${sheetId}/export?format=csv&t=${Date.now()}`,
+                    `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:csv&t=${Date.now()}`
+                ];
+                (async () => {
+                    let sawHtmlAuth = false, lastHttpStatus = null;
+                    for (const url of endpoints) {
+                        try {
+                            const controller = new AbortController();
+                            const timeoutId = setTimeout(() => controller.abort(), 12000);
+                            const resp = await fetch(url, { signal: controller.signal, cache: 'no-store' });
+                            clearTimeout(timeoutId);
+                            lastHttpStatus = resp.status;
+                            if (!resp.ok) continue;
+                            const text = await resp.text();
+                            if (!text) continue;
+                            if (/^\s*<!doctype html>/i.test(text) || /<html[\s>]/i.test(text)) { sawHtmlAuth = true; continue; }
+                            return resolve(text);
+                        } catch (e) {}
+                    }
+                    const cbName = `__aquaGvizCb_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+                    const script = document.createElement('script');
+                    let settled = false;
+                    const cleanup = () => { delete window[cbName]; script.parentNode?.removeChild(script); };
+                    const timer = setTimeout(() => {
+                        if (settled) return; settled = true; cleanup();
+                        reject(new Error(sawHtmlAuth ? 'Таблица закрыта (требуется доступ по ссылке)' : (lastHttpStatus ? `HTTP ${lastHttpStatus}` : 'Таймаут или блокировка сети/CORS')));
+                    }, 12000);
+                    window[cbName] = (payload) => {
+                        if (settled) return; settled = true; clearTimeout(timer); cleanup();
+                        const table = payload?.table;
+                        if (!table) return reject(new Error(sawHtmlAuth ? 'Таблица закрыта (требуется доступ по ссылке)' : 'Пустой ответ Google Таблицы'));
+                        const esc = (v) => { const s = String(v == null ? '' : v); return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+                        const cols = (table.cols || []).map(c => c.label || c.id || '');
+                        const lines = [cols.map(esc).join(',')];
+                        (table.rows || []).forEach(r => lines.push((r.c || []).map(c => esc(c?.f ?? c?.v ?? '')).join(',')));
+                        resolve(lines.join('\n'));
+                    };
+                    script.onerror = () => {
+                        if (settled) return; settled = true; clearTimeout(timer); cleanup();
+                        reject(new Error(sawHtmlAuth ? 'Таблица закрыта' : 'Ошибка сети/CORS'));
+                    };
+                    script.src = `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=responseHandler:${cbName}&t=${Date.now()}`;
+                    document.body.appendChild(script);
+                })();
+            });
+
             try {
-                const sheetId = extractSheetId(state.sheetUrl); if (!sheetId) throw new Error('Некорректная ссылка на Google Таблицу');
-                const cacheKey = `${sheetId}`;
-                const now = Date.now();
-                if (isSilent && sheetParseCache.key === cacheKey && sheetParseCache.kiosks && (now - sheetParseCache.timestamp) < SHEET_CACHE_TTL_MS) {
-                    state.kiosks = sheetParseCache.kiosks;
-                    state.unmatchedSheetList = sheetParseCache.unmatched || [];
-                    state.isDemoMode = false;
-                    updateSourceBadge(true, state.kiosks.length); updateLastSyncTime(); updateKpiAndFilterCounts(); applyFilters();
-                    return;
-                }
-                const resp = await fetch(`https://docs.google.com/spreadsheets/d/${sheetId}/export?format=csv&t=${now}`, { cache: 'no-store' });
-                if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-                const csvText = await resp.text();
-                const contentHash = `${sheetId}:${hashString(csvText)}`;
+                const sheetId = extractSheetId(state.sheetUrl);
+                if (!sheetId) throw new Error('Некорректная ссылка на Google Таблицу');
+                const csvText = await fetchCsvWithFallback(sheetId);
+                const csvHash = hashString(csvText);
                 let parsedKiosks;
-                if (sheetParseCache.key === contentHash && sheetParseCache.kiosks) {
+                if (isSilent && sheetParseCache.hash === csvHash && (Date.now() - sheetParseCache.timestamp) < SHEET_CACHE_TTL_MS && sheetParseCache.kiosks) {
                     parsedKiosks = sheetParseCache.kiosks;
                     state.unmatchedSheetList = sheetParseCache.unmatched || [];
                 } else {
                     parsedKiosks = processSheetRows(parseCsvRows(csvText));
-                    if (!parsedKiosks.length) throw new Error('Таблица пуста');
-                    sheetParseCache = { key: contentHash, timestamp: now, kiosks: parsedKiosks, unmatched: [...state.unmatchedSheetList] };
+                    if (parsedKiosks.length === 0) throw new Error('Таблица пуста или не распознана');
+                    sheetParseCache = { hash: csvHash, kiosks: parsedKiosks, unmatched: state.unmatchedSheetList, timestamp: Date.now() };
                 }
-                state.kiosks = parsedKiosks; state.isDemoMode = false;
-                updateSourceBadge(true, state.kiosks.length); updateLastSyncTime(); updateKpiAndFilterCounts(); applyFilters();
+                state.kiosks = parsedKiosks;
+                statsCache = { ref: null, stats: null };
+                state.isDemoMode = false;
+                updateSourceBadge(true, state.kiosks.length);
+                updateLastSyncTime();
+                updateKpiAndFilterCounts();
+                applyFilters();
                 if (!state.hasFittedInitialBounds) { fitAllMarkers(); state.hasFittedInitialBounds = true; }
                 if (!isSilent) showToast(`Загружено киосков: ${state.kiosks.length}`, 'success');
             } catch (err) {
+                console.warn('Ошибка загрузки Google Таблицы:', err);
                 if (state.kiosks.length === 0) loadDemoData();
-                if (!isSilent) showToast(`Не удалось загрузить таблицу — показаны демо-данные`, 'warning');
-            } finally { if (refreshIcon) refreshIcon.classList.remove('animate-spin-fast'); }
+                if (!isSilent) showToast(`Не удалось загрузить таблицу (${err.message || 'ошибка'}) — показаны демо-данные`, 'warning');
+            } finally {
+                if (refreshIcon) refreshIcon.classList.remove('animate-spin-fast');
+            }
         }
 
         function loadDemoData() {
-            state.isDemoMode = true; state.unmatchedSheetList = [];
+            state.isDemoMode = true;
+            state.unmatchedSheetList = [];
             state.kiosks = [
-                { id: '101', address: 'ул. Революционная, 52', tankCapacity: 2000, kioskTypeLabel: '2000', typeBadgeClass: 'bg-orange-100 text-orange-800 border-orange-200', direction: 'Автозаводский', truckAccess: { label: 'Все', maxTonnage: 10 }, avrDailyLiters: 420, soldSinceVisitLiters: 1800, hasSalesAnomaly: false, simInfo: parseSimOperator('89701991234567890'), ipInfo: parseIpOwner('ЗАХ'), temp: 12, levelInfo: { percent: 8, liters: 160, displayValue: '160 л (8%)' }, timeInfo: { isOffline: false, minutesAgo: 5, formatted: formatOffsetDateTime(5) }, problems: [], status: 'critical', lat: 53.518, lng: 49.289, hasValidCoords: true, refillNeedLiters: 1740 }
+                { id: '101', address: 'ул. Революционная, 52', tankCapacity: 2000, kioskTypeLabel: '2000', typeBadgeClass: 'bg-orange-100 text-orange-800 border-orange-200', direction: 'Автозаводский', truckAccess: { label: 'Все', maxTonnage: 10 }, avrDailyLiters: 420, soldSinceVisitLiters: 1800, hasSalesAnomaly: false, simInfo: parseSimOperator('89701991234567890'), ipInfo: parseIpOwner('ЗАХ'), temp: 12, levelInfo: { percent: 8, liters: 160, displayValue: '160 л (8%)' }, timeInfo: { isOffline: false, minutesAgo: 5, formatted: formatOffsetDateTime(5) }, problems: [], status: 'critical', lat: 53.518, lng: 49.289, hasValidCoords: true, refillNeedLiters: 1740 },
+                { id: '102', address: 'ул. Ленина, 90', tankCapacity: 1500, kioskTypeLabel: '1500 КРУГ', typeBadgeClass: 'bg-sky-100 text-sky-800 border-sky-200', direction: 'Центральный', truckAccess: { label: '4-5', maxTonnage: 5 }, avrDailyLiters: 310, soldSinceVisitLiters: 200, hasSalesAnomaly: true, simInfo: parseSimOperator('89701479876543210'), ipInfo: parseIpOwner('ТОЛ'), temp: 2, levelInfo: { percent: 25, liters: 500, displayValue: 'LOW (25%)' }, timeInfo: { isOffline: false, minutesAgo: 12, formatted: formatOffsetDateTime(12) }, problems: ['Темп: 2°C', '📋 Проверить купюроприёмник'], status: 'low', lat: 53.512, lng: 49.412, hasValidCoords: true, refillNeedLiters: 925 },
+                { id: '103', address: 'ул. Матросова, 14', tankCapacity: 3000, kioskTypeLabel: '3000', typeBadgeClass: 'bg-emerald-100 text-emerald-800 border-emerald-200', direction: 'Комсомольский', truckAccess: { label: 'Все', maxTonnage: 10 }, avrDailyLiters: 250, soldSinceVisitLiters: 1250, hasSalesAnomaly: false, simInfo: parseSimOperator('890011122334455'), ipInfo: parseIpOwner('ЗАХ'), temp: 15, levelInfo: { percent: 85, liters: 1700, displayValue: '1700 л (85%)' }, timeInfo: { isOffline: true, minutesAgo: 95, formatted: formatOffsetDateTime(95) }, problems: ['Связь: 95 мин'], status: 'offline', lat: 53.479, lng: 49.482, hasValidCoords: true, refillNeedLiters: 1150 }
             ];
-            updateSourceBadge(false, state.kiosks.length); updateLastSyncTime(); updateKpiAndFilterCounts(); applyFilters();
+            statsCache = { ref: null, stats: null };
+            updateSourceBadge(false, state.kiosks.length);
+            updateLastSyncTime();
+            updateKpiAndFilterCounts();
+            applyFilters();
             if (!state.hasFittedInitialBounds) { fitAllMarkers(); state.hasFittedInitialBounds = true; }
         }
 
-        function manualRefresh() { sheetParseCache.timestamp = 0; fetchGoogleSheetData(false); }
-        function persistSavedShiftPlans() { try { localStorage.setItem(STORAGE_KEYS.SAVED_SHIFT_PLANS, JSON.stringify(state.savedShiftPlans)); } catch (e) {} invalidateAssignedShiftCache(); updateSavedShiftHeaderBadge(); }
+        function manualRefresh() {
+            sheetParseCache.timestamp = 0;
+            fetchGoogleSheetData(false);
+        }
+
+        function persistSavedShiftPlans() {
+            try { localStorage.setItem(STORAGE_KEYS.SAVED_SHIFT_PLANS, JSON.stringify(state.savedShiftPlans)); } catch (e) {}
+            invalidateShiftMapCache();
+            updateSavedShiftHeaderBadge();
+        }
+
         function getVehicleById(vehicleId) { return FLEET_VEHICLES.find(v => v.id === vehicleId) || FLEET_VEHICLES[0]; }
         const DIRECTION_BADGE_COLORS = ['#0284c7', '#059669', '#7c3aed', '#d97706', '#e11d48', '#4f46e5', '#0d9488', '#db2777', '#65a30d', '#ea580c'];
-        function getDirectionColor(d) { let h = 0; const s = String(d || 'Без направления'); for (let i = 0; i < s.length; i++) h = ((h << 5) - h) + s.charCodeAt(i) | 0; return DIRECTION_BADGE_COLORS[Math.abs(h) % DIRECTION_BADGE_COLORS.length]; }
+        function getDirectionColor(d) { let h = 0; const s = String(d || 'Без направления').trim(); for (let i = 0; i < s.length; i++) h = ((h << 5) - h) + s.charCodeAt(i); return DIRECTION_BADGE_COLORS[Math.abs(h) % DIRECTION_BADGE_COLORS.length]; }
         function renderDirectionBadgesHtml(dirs) { const u = Array.from(new Set((dirs || []).filter(Boolean))); return u.length ? `<div class="flex items-center gap-1 flex-wrap mt-1">${u.map(d => `<span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold text-white leading-tight" style="background:${getDirectionColor(d)};">${escapeHtml(d)}</span>`).join('')}</div>` : ''; }
-        function isKioskAccessibleForVehicle(k, v) { return Boolean(k && v && v.tonnage <= (k.truckAccess?.maxTonnage ?? 10)); }
-        function isKioskDoNotRefill(k) { return Boolean(k?.address && /не\s+заправлять/i.test(k.address)); }
-        function getReservedKioskIdsByOtherPlans(editingPlanId) { const r = new Set(); state.savedShiftPlans.forEach(p => { if (editingPlanId && p.id === editingPlanId) return; (p.kioskIds || []).forEach(id => r.add(id)); }); return r; }
-        function calcKioskUrgencyIndex(k) { const l = k.levelInfo?.liters ?? 0, avr = k.avrDailyLiters > 0 ? k.avrDailyLiters : 150, pct = k.levelInfo?.percent ?? 50; return (100 - pct) + (avr / 20) - ((l / avr) * 15); }
-        function openTripsModal() { if (!isAdminMode()) return showToast('Планировщик рейсов доступен только администратору', 'warning'); renderSavedShiftPlans(); renderTruckSelector(); autoBuildTripDraft(); openModal('tripsModal'); if (window.lucide) window.lucide.createIcons(); }
-        function resetTripDraftToNew() { state.tripPlanner.editingPlanId = null; document.getElementById('editorModeBadge').textContent = 'Новый рейс автомобиля'; document.getElementById('btnCancelEditTrip')?.classList.add('hidden'); document.querySelectorAll('.btn-save-trip-label').forEach(el => el.textContent = 'Сохранить рейс'); autoBuildTripDraft(); }
+        function isKioskAccessibleForVehicle(k, v) { return Boolean(k && v && v.tonnage <= (k.truckAccess ? k.truckAccess.maxTonnage : 10)); }
+        function isKioskDoNotRefill(k) { return Boolean(k && k.address && /не\s+заправлять/i.test(k.address)); }
+        function getReservedKioskIdsByOtherPlans(editingId) { const r = new Set(); state.savedShiftPlans.forEach(p => { if (p.id !== editingId) (p.kioskIds || []).forEach(id => r.add(id)); }); return r; }
+        function calcKioskUrgencyIndex(k) { return (100 - (k.levelInfo?.percent ?? 50)) + ((k.avrDailyLiters || 150) / 20) - (((k.levelInfo?.liters || 0) / (k.avrDailyLiters || 150)) * 15); }
+
+        function openTripsModal() {
+            if (!isAdminMode()) return showToast('Планировщик рейсов доступен только администратору', 'warning');
+            renderSavedShiftPlans(); renderTruckSelector(); autoBuildTripDraft(); openModal('tripsModal');
+            if (window.lucide) window.lucide.createIcons();
+        }
+
+        function resetTripDraftToNew() {
+            state.tripPlanner.editingPlanId = null;
+            document.getElementById('editorModeBadge').textContent = 'Новый рейс автомобиля';
+            document.getElementById('btnCancelEditTrip')?.classList.add('hidden');
+            document.querySelectorAll('.btn-save-trip-label').forEach(el => { el.textContent = 'Сохранить рейс'; });
+            autoBuildTripDraft();
+        }
+
         function selectDraftVehicle(id) { state.tripPlanner.selectedVehicleId = id; renderTruckSelector(); autoBuildTripDraft(); }
         function changeDraftRunsCount(delta) { state.tripPlanner.runsCount = Math.max(1, Math.min(10, (state.tripPlanner.runsCount || 1) + delta)); autoBuildTripDraft(true); }
-        function toggleTripKioskSelection(id) { const ids = state.tripPlanner.selectedKioskIds, idx = ids.indexOf(id); if (idx === -1) ids.push(id); else ids.splice(idx, 1); renderTripDraftSummaryAndList(); }
-        function toggleTripDirection(dir) { const dirs = state.tripPlanner.selectedDirections, idx = dirs.indexOf(dir); if (idx === -1) dirs.push(dir); else dirs.splice(idx, 1); autoBuildTripDraft(true); }
+        function toggleTripKioskSelection(id) { const ids = state.tripPlanner.selectedKioskIds, i = ids.indexOf(id); if (i === -1) ids.push(id); else ids.splice(i, 1); renderTripDraftSummaryAndList(); }
+        function toggleTripDirection(dir) { const dirs = state.tripPlanner.selectedDirections, i = dirs.indexOf(dir); if (i === -1) dirs.push(dir); else dirs.splice(i, 1); autoBuildTripDraft(true); }
+
         function renderTruckSelector() {
+            const grid = document.getElementById('truckSelectorGrid');
             const vehicle = getVehicleById(state.tripPlanner.selectedVehicleId);
             document.getElementById('selectedVehicleHeaderBadge').textContent = `Авто: ${vehicle.label}`;
             document.getElementById('truckRuleHint').textContent = `Общий литраж: ${(vehicle.capacityLiters * state.tripPlanner.runsCount).toLocaleString('ru-RU')} л`;
-            document.getElementById('draftRunsCountDisplay').textContent = `${state.tripPlanner.runsCount} выезд(ов)`;
-            document.getElementById('truckSelectorGrid').innerHTML = FLEET_VEHICLES.map(v => {
-                const isSelected = v.id === vehicle.id, savedCount = state.savedShiftPlans.filter(p => p.vehicleId === v.id).length;
-                return `<button onclick="selectDraftVehicle('${v.id}')" class="p-2.5 rounded-xl border text-left transition relative ${isSelected ? 'border-sky-600 bg-sky-50 ring-2 ring-sky-500/20' : 'border-slate-200 bg-white hover:bg-slate-50'}"><div class="flex items-center justify-between gap-1"><span class="font-extrabold text-sm text-slate-900">${escapeHtml(v.plate)}</span><span class="px-1.5 py-0.5 rounded text-[10px] font-bold text-white" style="background:${v.color};">${escapeHtml(v.tonnageLabel)}</span></div><div class="text-[11px] text-slate-500 mt-1">${v.capacityLiters.toLocaleString('ru-RU')} л/выезд</div>${savedCount > 0 ? `<span class="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-emerald-500 text-white text-[10px] font-bold flex items-center justify-center">${savedCount}</span>` : ''}</button>`;
+            const r = state.tripPlanner.runsCount;
+            document.getElementById('draftRunsCountDisplay').textContent = `${r} ${r === 1 ? 'выезд' : (r < 5 ? 'выезда' : 'выездов')}`;
+            if (!grid) return;
+            grid.innerHTML = FLEET_VEHICLES.map(v => {
+                const isSelected = v.id === vehicle.id;
+                const savedCount = state.savedShiftPlans.filter(p => p.vehicleId === v.id).length;
+                return `<button onclick="selectDraftVehicle('${v.id}')" class="p-2.5 rounded-xl border text-left transition relative ${isSelected ? 'border-sky-600 bg-sky-50 ring-2 ring-sky-500/20' : 'border-slate-200 bg-white hover:bg-slate-50'}"><div class="flex items-center justify-between gap-1"><span class="font-extrabold text-sm text-slate-900">${escapeHtml(v.plate)}</span><span class="px-1.5 py-0.5 rounded text-[10px] font-bold text-white" style="background:${v.color};">${escapeHtml(v.tonnageLabel)}</span></div><div class="text-[11px] text-slate-500 mt-1">${v.capacityLiters.toLocaleString('ru-RU')} л/выезд</div>${savedCount > 0 ? `<span class="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-emerald-500 text-white text-[10px] font-bold flex items-center justify-center shadow-xs">${savedCount}</span>` : ''}</button>`;
             }).join('');
         }
+
         function renderTripDirections(sortedDirs) {
             const container = document.getElementById('tripDirectionsContainer');
-            container.innerHTML = sortedDirs.length ? sortedDirs.map(d => {
+            if (!container) return;
+            if (!sortedDirs?.length) return void (container.innerHTML = '<span class="text-xs text-slate-400">Нет доступных направлений для выбранного авто</span>');
+            container.innerHTML = sortedDirs.map(d => {
                 const isActive = state.tripPlanner.selectedDirections.includes(d.name);
-                return `<button onclick="toggleTripDirection('${escapeHtml(d.name)}')" class="px-2.5 py-1.5 rounded-xl text-[11px] font-semibold border transition ${isActive ? 'bg-sky-600 text-white border-sky-600' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-100'}">${escapeHtml(d.name)} (${d.count})</button>`;
-            }).join('') : '<span class="text-xs text-slate-400">Нет направлений</span>';
+                const safeDir = String(d.name).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+                return `<button onclick="toggleTripDirection('${safeDir}')" class="px-2.5 py-1.5 rounded-xl text-[11px] font-semibold border transition flex items-center gap-1.5 ${isActive ? 'bg-sky-600 text-white border-sky-600' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-100'}"><span>${escapeHtml(d.name)}</span><span class="px-1.5 py-0.2 rounded-full text-[10px] ${isActive ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-600'}">${d.count}</span>${d.criticalCount > 0 ? `<span class="px-1.5 py-0.2 rounded-full text-[10px] font-bold ${isActive ? 'bg-red-500 text-white' : 'bg-red-100 text-red-700'}">${d.criticalCount} пуст.</span>` : ''}${d.lowCount > 0 ? `<span class="px-1.5 py-0.2 rounded-full text-[10px] font-bold ${isActive ? 'bg-amber-400 text-slate-900' : 'bg-amber-100 text-amber-800'}">${d.lowCount} низк.</span>` : ''}</button>`;
+            }).join('');
         }
+
         function autoBuildTripDraft(keepManualDirections = false) {
-            const vehicle = getVehicleById(state.tripPlanner.selectedVehicleId), reservedIds = getReservedKioskIdsByOtherPlans(state.tripPlanner.editingPlanId);
+            const vehicle = getVehicleById(state.tripPlanner.selectedVehicleId);
+            const reservedIds = getReservedKioskIdsByOtherPlans(state.tripPlanner.editingPlanId);
             const eligible = state.kiosks.filter(k => !reservedIds.has(k.id) && !isKioskDoNotRefill(k) && k.refillNeedLiters >= MIN_REFILL_LITERS && isKioskAccessibleForVehicle(k, vehicle));
-            const dirMap = {};
-            eligible.forEach(k => { const d = k.direction || 'Без направления'; if (!dirMap[d]) dirMap[d] = { name: d, count: 0, score: 0 }; dirMap[d].count++; dirMap[d].score += calcKioskUrgencyIndex(k); });
-            const sortedDirs = Object.values(dirMap).sort((a, b) => b.score - a.score);
+            const dirStats = {};
+            eligible.forEach(k => {
+                const d = k.direction || 'Без направления';
+                if (!dirStats[d]) dirStats[d] = { name: d, count: 0, criticalCount: 0, lowCount: 0, urgencySum: 0, maxUrgency: 0, avrSum: 0, distSum: 0, distCount: 0 };
+                const u = calcKioskUrgencyIndex(k);
+                dirStats[d].count++; if (k.status === 'critical') dirStats[d].criticalCount++; if (k.status === 'low') dirStats[d].lowCount++;
+                dirStats[d].urgencySum += u; if (u > dirStats[d].maxUrgency) dirStats[d].maxUrgency = u;
+                dirStats[d].avrSum += (k.avrDailyLiters || 0);
+                if (k.hasValidCoords) { dirStats[d].distSum += calcDistanceKm(WELL_LOCATION.lat, WELL_LOCATION.lng, k.lat, k.lng); dirStats[d].distCount++; }
+            });
+            const sortedDirs = Object.values(dirStats).map(d => {
+                d.priorityScore = (d.criticalCount * 120) + (d.lowCount * 50) + (d.maxUrgency * 1.5) + (d.urgencySum / Math.max(1, d.count)) + ((d.avrSum / Math.max(1, d.count)) / 15) - ((d.distCount ? d.distSum / d.distCount : 20) * 1.5);
+                return d;
+            }).sort((a, b) => b.priorityScore - a.priorityScore);
             if (!keepManualDirections || !state.tripPlanner.selectedDirections.length) state.tripPlanner.selectedDirections = sortedDirs.slice(0, 1).map(d => d.name);
-            const dirSet = new Set(state.tripPlanner.selectedDirections);
-            state.tripPlanner.selectedKioskIds = eligible.filter(k => dirSet.has(k.direction || 'Без направления')).slice(0, 12).map(k => k.id);
+            const selectedDirSet = new Set(state.tripPlanner.selectedDirections);
+            const dirPool = eligible.filter(k => selectedDirSet.has(k.direction || 'Без направления'));
+            const maxRuns = Math.max(1, state.tripPlanner.runsCount || 1);
+            const chosen = [];
+            if (dirPool.length > 0) {
+                const rem = [...dirPool].sort((a, b) => calcKioskUrgencyIndex(b) - calcKioskUrgencyIndex(a));
+                let cur = rem.shift();
+                if (cur && cur.refillNeedLiters <= vehicle.capacityLiters) {
+                    chosen.push(cur);
+                    while (rem.length > 0) {
+                        let bestIdx = -1, bestScore = Infinity;
+                        for (let i = 0; i < rem.length; i++) {
+                            const cand = rem[i];
+                            if (cand.refillNeedLiters > vehicle.capacityLiters) continue;
+                            if (groupKiosksIntoRuns([...chosen, cand], vehicle.capacityLiters).length > maxRuns) continue;
+                            const score = calcDistanceKm(cur.lat, cur.lng, cand.lat, cand.lng) - (calcKioskUrgencyIndex(cand) * 0.05);
+                            if (score < bestScore) { bestScore = score; bestIdx = i; }
+                        }
+                        if (bestIdx === -1) break;
+                        cur = rem.splice(bestIdx, 1)[0]; chosen.push(cur);
+                    }
+                }
+            }
+            state.tripPlanner.selectedKioskIds = chosen.map(k => k.id);
             renderTruckSelector(); renderTripDirections(sortedDirs); renderTripDraftSummaryAndList();
         }
+
         function groupKiosksIntoRuns(list, cap) {
             const runs = []; let cur = { runNumber: 1, kiosks: [], liters: 0 };
-            list.forEach(k => { const need = k.refillNeedLiters || 0; if (cur.kiosks.length && cur.liters + need > cap) { runs.push(cur); cur = { runNumber: runs.length + 1, kiosks: [], liters: 0 }; } cur.kiosks.push(k); cur.liters += need; });
-            if (cur.kiosks.length) runs.push(cur); return runs;
+            for (const k of list) {
+                const need = Math.max(0, k.refillNeedLiters || 0);
+                if (cur.kiosks.length > 0 && cur.liters + need > cap) { runs.push(cur); cur = { runNumber: runs.length + 1, kiosks: [], liters: 0 }; }
+                cur.kiosks.push(k); cur.liters += need;
+            }
+            if (cur.kiosks.length > 0) runs.push(cur);
+            return runs;
         }
+
         function renderTripDraftSummaryAndList() {
-            const vehicle = getVehicleById(state.tripPlanner.selectedVehicleId), selectedSet = new Set(state.tripPlanner.selectedKioskIds);
+            const vehicle = getVehicleById(state.tripPlanner.selectedVehicleId);
+            const maxTotalLiters = vehicle.capacityLiters * state.tripPlanner.runsCount;
+            const selectedSet = new Set(state.tripPlanner.selectedKioskIds);
             const selectedKiosks = state.tripPlanner.selectedKioskIds.map(id => state.kiosks.find(k => k.id === id)).filter(Boolean);
-            const totalLiters = selectedKiosks.reduce((s, k) => s + (k.refillNeedLiters || 0), 0), maxTotal = vehicle.capacityLiters * state.tripPlanner.runsCount;
-            const runs = groupKiosksIntoRuns(selectedKiosks, vehicle.capacityLiters);
+            const totalLiters = selectedKiosks.reduce((s, k) => s + (k.refillNeedLiters || 0), 0);
+            const vehiclePlans = state.savedShiftPlans.filter(p => p.vehicleId === vehicle.id);
+            const editingIdx = state.tripPlanner.editingPlanId ? vehiclePlans.findIndex(p => p.id === state.tripPlanner.editingPlanId) : -1;
+            const existingCount = vehiclePlans.filter(p => p.id !== state.tripPlanner.editingPlanId).length;
+            const runs = groupKiosksIntoRuns(selectedKiosks, vehicle.capacityLiters).map((r, idx) => {
+                let lat = WELL_LOCATION.lat, lng = WELL_LOCATION.lng, km = 0;
+                r.kiosks.forEach(k => { if (k.hasValidCoords) { km += calcDistanceKm(lat, lng, k.lat, k.lng); lat = k.lat; lng = k.lng; } });
+                km += calcDistanceKm(lat, lng, WELL_LOCATION.lat, WELL_LOCATION.lng);
+                return { ...r, runNumber: (editingIdx !== -1 && idx === 0) ? editingIdx + 1 : existingCount + idx + 1, totalKm: Math.round(km * 10) / 10 };
+            });
             document.getElementById('tripStopsSummary').textContent = `Выездов: ${runs.length} • Точек: ${selectedKiosks.length}`;
-            document.getElementById('tripVolumeSummary').textContent = `${totalLiters.toLocaleString('ru-RU')} / ${maxTotal.toLocaleString('ru-RU')} л`;
-            document.getElementById('tripTankProgressBar').style.width = `${maxTotal ? Math.min(100, Math.round((totalLiters / maxTotal) * 100)) : 0}%`;
-            document.getElementById('tripRunsBreakdown').innerHTML = runs.map(r => `<div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex justify-between items-center"><div class="text-xs font-extrabold">Выезд №${r.runNumber}</div><span class="text-xs font-bold text-sky-700">${r.liters} л</span></div>`).join('');
-            document.getElementById('tripKiosksList').innerHTML = state.kiosks.slice(0, 30).map(k => `<label class="flex items-center justify-between gap-3 p-3 hover:bg-slate-50 cursor-pointer"><div class="flex items-center gap-2.5 min-w-0"><input type="checkbox" ${selectedSet.has(k.id) ? 'checked' : ''} onchange="toggleTripKioskSelection('${escapeHtml(k.id)}')" class="w-4 h-4 rounded text-sky-600"><span class="text-xs font-bold truncate">№${escapeHtml(k.id)} ${escapeHtml(k.address)}</span></div><span class="text-xs font-extrabold text-sky-700">+${k.refillNeedLiters} л</span></label>`).join('');
+            document.getElementById('tripVolumeSummary').textContent = `${totalLiters.toLocaleString('ru-RU')} / ${maxTotalLiters.toLocaleString('ru-RU')} л`;
+            document.getElementById('tripTankProgressBar').style.width = `${maxTotalLiters > 0 ? Math.min(100, Math.round((totalLiters / maxTotalLiters) * 100)) : 0}%`;
+            document.getElementById('tripRunsBreakdown').innerHTML = runs.length === 0
+                ? '<div class="col-span-full text-xs text-slate-400 py-2">Точки не выбраны</div>'
+                : runs.map(r => `<div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex items-start justify-between gap-2"><div class="min-w-0"><div class="text-xs font-extrabold text-slate-900">Выезд №${r.runNumber} (${r.totalKm} км)</div><div class="text-[11px] text-slate-500">${r.kiosks.map(k => `№${escapeHtml(k.id)}`).join(', ')}</div>${renderDirectionBadgesHtml(r.kiosks.map(k => k.direction || 'Без направления'))}</div><span class="px-2 py-0.5 rounded-lg bg-sky-100 text-sky-800 text-[11px] font-bold shrink-0">${r.liters.toLocaleString('ru-RU')} л</span></div>`).join('');
+
+            const reservedIds = getReservedKioskIdsByOtherPlans(state.tripPlanner.editingPlanId);
+            const selectedDirSet = new Set(state.tripPlanner.selectedDirections);
+            const candidates = state.kiosks.filter(k => selectedSet.has(k.id) || (!reservedIds.has(k.id) && !isKioskDoNotRefill(k) && k.refillNeedLiters >= MIN_REFILL_LITERS && isKioskAccessibleForVehicle(k, vehicle) && (!selectedDirSet.size || selectedDirSet.has(k.direction || 'Без направления'))));
+            candidates.sort((a, b) => (selectedSet.has(b.id) ? 1 : 0) - (selectedSet.has(a.id) ? 1 : 0) || calcKioskUrgencyIndex(b) - calcKioskUrgencyIndex(a));
+            document.getElementById('tripKiosksList').innerHTML = candidates.length === 0
+                ? '<div class="p-4 text-center text-xs text-slate-400">Нет доступных киосков для выбранного автомобиля и направлений</div>'
+                : candidates.map(k => {
+                    const checked = selectedSet.has(k.id);
+                    const dist = k.hasValidCoords ? formatDistanceKm(calcDistanceKm(WELL_LOCATION.lat, WELL_LOCATION.lng, k.lat, k.lng)) : 'нет коорд.';
+                    return `<label class="flex items-center justify-between gap-3 p-3 hover:bg-slate-50 cursor-pointer transition ${checked ? 'bg-sky-50/50' : ''}"><div class="flex items-start gap-2.5 min-w-0"><input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleTripKioskSelection('${escapeHtml(k.id)}')" class="mt-0.5 w-4 h-4 rounded border-slate-300 text-sky-600 focus:ring-sky-500 shrink-0"><div class="min-w-0"><div class="flex items-center gap-1.5 flex-wrap"><span class="text-xs font-extrabold text-slate-900">№${escapeHtml(k.id)}</span><span class="px-1.5 py-0.2 rounded text-[10px] font-bold border ${k.typeBadgeClass}">${escapeHtml(k.kioskTypeLabel)}</span><span class="text-xs font-semibold text-slate-700 truncate">${escapeHtml(k.address)}</span></div><div class="text-[11px] text-slate-500 mt-0.5 flex items-center gap-2 flex-wrap"><span>Остаток: <b class="text-slate-700">${escapeHtml(k.levelInfo.displayValue)}</b></span>${k.avrDailyLiters > 0 ? `<span>AVR: <b class="text-amber-700">${k.avrDailyLiters} л/д</b></span>` : ''}<span>${escapeHtml(k.direction)} • ${dist}</span></div></div></div><span class="px-2 py-1 rounded-lg bg-sky-100 text-sky-800 text-[11px] font-extrabold shrink-0">+${k.refillNeedLiters} л</span></label>`;
+                }).join('');
         }
+
         function saveCurrentDraftToShift() {
             const vehicle = getVehicleById(state.tripPlanner.selectedVehicleId);
             const selectedKiosks = state.tripPlanner.selectedKioskIds.map(id => state.kiosks.find(k => k.id === id)).filter(Boolean);
-            if (!selectedKiosks.length) return showToast('Выберите киоски', 'warning');
+            if (!selectedKiosks.length) return showToast('Выберите хотя бы один киоск для сохранения рейса', 'warning');
             const runs = groupKiosksIntoRuns(selectedKiosks, vehicle.capacityLiters);
-            if (state.tripPlanner.editingPlanId) state.savedShiftPlans = state.savedShiftPlans.filter(p => p.id !== state.tripPlanner.editingPlanId);
-            state.savedShiftPlans.push(...runs.map((r, i) => ({ id: `plan_${Date.now()}_${i}`, vehicleId: vehicle.id, plate: vehicle.plate, machineLabel: vehicle.label, color: vehicle.color, kioskIds: r.kiosks.map(k => k.id), totalLiters: r.liters, totalKm: 10 })));
-            persistSavedShiftPlans(); renderSavedShiftPlans(); resetTripDraftToNew(); renderMapMarkers(); resetAndRenderKioskList(); showToast('Рейс сохранён', 'success');
+            const editingId = state.tripPlanner.editingPlanId;
+            if (editingId) state.savedShiftPlans = state.savedShiftPlans.filter(p => p.id !== editingId);
+            const newPlans = runs.map((run, idx) => {
+                let lat = WELL_LOCATION.lat, lng = WELL_LOCATION.lng, km = 0;
+                run.kiosks.forEach(k => { if (k.hasValidCoords) { km += calcDistanceKm(lat, lng, k.lat, k.lng); lat = k.lat; lng = k.lng; } });
+                km += calcDistanceKm(lat, lng, WELL_LOCATION.lat, WELL_LOCATION.lng);
+                return { id: `plan_${Date.now()}_${idx}_${Math.random().toString(36).slice(2, 6)}`, vehicleId: vehicle.id, plate: vehicle.plate, machineLabel: vehicle.label, color: vehicle.color, kioskIds: run.kiosks.map(k => k.id), totalLiters: run.liters, totalKm: Math.round(km * 10) / 10 };
+            });
+            state.savedShiftPlans.push(...newPlans);
+            if (!editingId) state.tripPlanner.runsCount = 1;
+            persistSavedShiftPlans(); renderSavedShiftPlans(); resetTripDraftToNew(); renderMapMarkers(true); resetAndRenderKioskList();
+            showToast(editingId ? `Рейс авто ${vehicle.label} обновлён` : `Сохранено выездов для авто ${vehicle.label}: ${newPlans.length}`, 'success');
         }
-        function editSavedShiftPlan(id) { const p = state.savedShiftPlans.find(x => x.id === id); if (!p) return; state.tripPlanner.editingPlanId = p.id; state.tripPlanner.selectedVehicleId = p.vehicleId; state.tripPlanner.selectedKioskIds = [...(p.kioskIds || [])]; renderTruckSelector(); renderTripDraftSummaryAndList(); }
-        function reassignSavedShiftPlan(id, vId) { const p = state.savedShiftPlans.find(x => x.id === id), v = getVehicleById(vId); if (!p || !v) return; p.vehicleId = v.id; p.plate = v.plate; p.machineLabel = v.label; p.color = v.color; persistSavedShiftPlans(); renderSavedShiftPlans(); }
-        function deleteSavedShiftPlan(id) { state.savedShiftPlans = state.savedShiftPlans.filter(p => p.id !== id); persistSavedShiftPlans(); renderSavedShiftPlans(); }
-        function clearAllSavedShiftPlans() { state.savedShiftPlans = []; persistSavedShiftPlans(); renderSavedShiftPlans(); }
-        function canRedistributeShiftPlans() { return false; }
-        function redistributeShiftPlans() {}
-        function undoRedistributeShiftPlans() {}
-        function updateUndoRedistributeButton() {}
+
+        function editSavedShiftPlan(planId) {
+            const plan = state.savedShiftPlans.find(p => p.id === planId);
+            if (!plan) return;
+            state.tripPlanner.editingPlanId = plan.id;
+            state.tripPlanner.selectedVehicleId = plan.vehicleId || '567';
+            state.tripPlanner.runsCount = 1;
+            state.tripPlanner.selectedKioskIds = [...(plan.kioskIds || [])];
+            const dirs = Array.from(new Set((plan.kioskIds || []).map(id => state.kiosks.find(k => k.id === id)?.direction || 'Без направления')));
+            if (dirs.length) state.tripPlanner.selectedDirections = dirs;
+            document.getElementById('editorModeBadge').textContent = 'Редактирование рейса';
+            document.getElementById('btnCancelEditTrip')?.classList.remove('hidden');
+            document.querySelectorAll('.btn-save-trip-label').forEach(el => { el.textContent = 'Обновить рейс'; });
+            autoBuildTripDraft(true);
+        }
+
+        function reassignSavedShiftPlan(planId, newVehicleId) {
+            const plan = state.savedShiftPlans.find(p => p.id === planId);
+            if (!plan) return;
+            const v = getVehicleById(newVehicleId);
+            Object.assign(plan, { vehicleId: v.id, plate: v.plate, machineLabel: v.label, color: v.color });
+            persistSavedShiftPlans(); renderSavedShiftPlans(); renderTruckSelector(); renderMapMarkers(true); resetAndRenderKioskList();
+            showToast(`Рейс переназначен на авто ${v.label}`, 'success');
+        }
+
+        function deleteSavedShiftPlan(planId) { state.savedShiftPlans = state.savedShiftPlans.filter(p => p.id !== planId); persistSavedShiftPlans(); renderSavedShiftPlans(); autoBuildTripDraft(); }
+        function clearAllSavedShiftPlans() { state.savedShiftPlans = []; state.savedShiftPlansBackup = null; persistSavedShiftPlans(); renderSavedShiftPlans(); updateUndoRedistributeButton(); autoBuildTripDraft(); showToast('Смена очищена', 'info'); }
+
+        function canRedistributeShiftPlans() {
+            const byCap = {};
+            FLEET_VEHICLES.forEach(v => (byCap[v.capacityLiters] = byCap[v.capacityLiters] || []).push(v));
+            return Object.values(byCap).some(gv => gv.length >= 2 && new Set(state.savedShiftPlans.filter(p => gv.some(v => v.id === p.vehicleId)).map(p => p.vehicleId)).size >= 2);
+        }
+
+        function redistributeShiftPlans() {
+            if (!canRedistributeShiftPlans()) return showToast('Перераспределение недоступно: нужно минимум 2 авто одинакового тоннажа с рейсами', 'warning');
+            state.savedShiftPlansBackup = JSON.parse(JSON.stringify(state.savedShiftPlans));
+            const byCap = {};
+            FLEET_VEHICLES.forEach(v => (byCap[v.capacityLiters] = byCap[v.capacityLiters] || []).push(v));
+            Object.values(byCap).forEach(gv => {
+                if (gv.length < 2) return;
+                const gIds = new Set(gv.map(v => v.id));
+                const gPlans = state.savedShiftPlans.filter(p => gIds.has(p.vehicleId));
+                const active = gv.filter(v => gPlans.some(p => p.vehicleId === v.id));
+                if (active.length < 2) return;
+                const stats = Object.fromEntries(active.map(v => [v.id, { count: 0, km: 0, stops: 0 }]));
+                [...gPlans].sort((a, b) => ((b.totalKm || 0) - (a.totalKm || 0)) || ((b.kioskIds?.length || 0) - (a.kioskIds?.length || 0))).forEach(plan => {
+                    const target = active.reduce((best, v) => {
+                        const s = stats[v.id], score = s.count * 10000 + s.km * 10 + s.stops;
+                        return score < best.score ? { v, score } : best;
+                    }, { v: active[0], score: Infinity }).v;
+                    Object.assign(plan, { vehicleId: target.id, plate: target.plate, machineLabel: target.label, color: target.color });
+                    stats[target.id].count++; stats[target.id].km += (plan.totalKm || 0); stats[target.id].stops += (plan.kioskIds?.length || 0);
+                });
+            });
+            persistSavedShiftPlans(); renderSavedShiftPlans(); renderTruckSelector(); updateUndoRedistributeButton();
+            showToast('Рейсы перераспределены по количеству, километражу и точкам', 'success');
+        }
+
+        function undoRedistributeShiftPlans() {
+            if (!state.savedShiftPlansBackup) return;
+            state.savedShiftPlans = JSON.parse(JSON.stringify(state.savedShiftPlansBackup));
+            state.savedShiftPlansBackup = null;
+            persistSavedShiftPlans(); renderSavedShiftPlans(); renderTruckSelector(); updateUndoRedistributeButton();
+            showToast('Возвращено состояние рейсов до перераспределения', 'info');
+        }
+
+        function updateUndoRedistributeButton() {
+            document.getElementById('btnUndoRedistribute')?.classList.toggle('hidden', !state.savedShiftPlansBackup);
+            document.getElementById('btnRedistributeShiftPlans')?.classList.toggle('hidden', !canRedistributeShiftPlans());
+        }
+
         function renderSavedShiftPlans() {
-            const c = document.getElementById('savedShiftPlansContainer');
+            const container = document.getElementById('savedShiftPlansContainer');
             document.getElementById('savedShiftPlansCount').textContent = String(state.savedShiftPlans.length);
-            c.innerHTML = state.savedShiftPlans.length ? state.savedShiftPlans.map((p, i) => `<div class="bg-white/10 border border-white/15 rounded-xl p-3 flex justify-between items-center"><div><div class="text-xs font-extrabold text-white">Авто ${escapeHtml(p.machineLabel)} • Рейс ${i + 1}</div><div class="text-[11px] text-slate-300">${p.kioskIds.length} точ. • ${p.totalLiters} л</div></div><button onclick="deleteSavedShiftPlan('${p.id}')" class="p-1.5 rounded-lg bg-white/10 text-red-200"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button></div>`).join('') : '<div class="text-xs text-slate-400">Сохранённых рейсов пока нет</div>';
+            updateUndoRedistributeButton();
+            if (!container) return;
+            if (!state.savedShiftPlans.length) return void (container.innerHTML = '<div class="col-span-full text-xs text-slate-400 py-2">Сохранённых рейсов пока нет. Выберите машину и нажмите «Сохранить рейс».</div>');
+            const groupsMap = {};
+            state.savedShiftPlans.forEach(p => {
+                const vId = p.vehicleId || 'unknown', v = getVehicleById(vId);
+                (groupsMap[vId] = groupsMap[vId] || { vehicleId: vId, label: p.machineLabel || v.label, color: p.color || v.color, plans: [] }).plans.push(p);
+            });
+            const orderIds = FLEET_VEHICLES.map(v => v.id);
+            container.innerHTML = Object.values(groupsMap).sort((a, b) => (orderIds.indexOf(a.vehicleId) + 1 || 999) - (orderIds.indexOf(b.vehicleId) + 1 || 999)).map(g => {
+                const totalLiters = g.plans.reduce((s, p) => s + (p.totalLiters || 0), 0);
+                const totalKm = Math.round(g.plans.reduce((s, p) => s + (p.totalKm || 0), 0) * 10) / 10;
+                return `<div class="bg-white/10 border border-white/15 rounded-2xl p-3 space-y-2.5"><div class="flex items-center justify-between gap-2 border-b border-white/10 pb-2"><div class="flex items-center gap-2 min-w-0"><span class="w-3 h-3 rounded-full shrink-0" style="background:${g.color};"></span><span class="text-xs sm:text-sm font-extrabold text-white truncate">Авто ${escapeHtml(g.label)}</span><span class="px-1.5 py-0.5 rounded-md bg-white/15 text-[10px] font-bold text-slate-200">${g.plans.length} рейс.</span></div><div class="flex items-center gap-2 shrink-0"><div class="text-[11px] font-bold text-sky-300">${totalLiters.toLocaleString('ru-RU')} л • ~${totalKm} км</div><button onclick="copyVehicleShiftManifest('${escapeHtml(g.vehicleId)}')" class="p-1.5 rounded-lg bg-white/10 hover:bg-sky-500/40 text-slate-200 transition"><i data-lucide="copy" class="w-3.5 h-3.5"></i></button></div></div><div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${g.plans.map((plan, idx) => `<div class="bg-slate-800/80 border border-white/10 rounded-xl p-2.5 flex flex-col gap-2"><div class="flex items-start justify-between gap-2"><div class="min-w-0"><div class="text-xs font-extrabold text-white truncate">Выезд №${idx + 1}</div><div class="text-[11px] text-slate-300 mt-0.5">${plan.kioskIds.length} точ. • ${plan.totalLiters.toLocaleString('ru-RU')} л${plan.totalKm != null ? ` • ~${plan.totalKm} км` : ''}</div>${renderDirectionBadgesHtml(plan.kioskIds.map(id => state.kiosks.find(k => k.id === id)?.direction || 'Без направления'))}</div><div class="flex items-center gap-1 shrink-0"><button onclick="editSavedShiftPlan('${plan.id}')" class="p-1.5 rounded-lg bg-white/10 hover:bg-sky-500/40 text-slate-200 transition"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button><button onclick="deleteSavedShiftPlan('${plan.id}')" class="p-1.5 rounded-lg bg-white/10 hover:bg-red-500/40 text-slate-200 transition"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button></div></div><select onchange="reassignSavedShiftPlan('${plan.id}', this.value)" class="w-full bg-slate-900 text-white text-[11px] font-semibold rounded-lg px-2 py-1 border border-white/15 outline-none focus:border-sky-400">${FLEET_VEHICLES.map(v => `<option value="${v.id}" ${v.id === plan.vehicleId ? 'selected' : ''}>${escapeHtml(v.label)}</option>`).join('')}</select></div>`).join('')}</div></div>`;
+            }).join('');
             if (window.lucide) window.lucide.createIcons();
         }
-        function openYandexRoute(lat, lng) { window.open(`https://yandex.ru/maps/?rtext=~${lat},${lng}&rtt=auto`, '_blank'); }
-        function open2GisRoute(lat, lng) { window.open(`https://2gis.ru/togliatti/directions/points/%7C${lng}%2C${lat}`, '_blank'); }
+
+        function copyVehicleShiftManifest(vehicleId) {
+            const plans = state.savedShiftPlans.filter(p => p.vehicleId === vehicleId);
+            if (!plans.length) return showToast('Нет сохранённых рейсов для этого автомобиля', 'warning');
+            const text = plans.map((p, idx) => [`${idx + 1} рейс:`, ...p.kioskIds.map(id => `${id}. ${state.kiosks.find(k => k.id === id)?.address || `Киоск №${id}`}`)].join('\n')).join('\n\n');
+            const ta = document.createElement('textarea');
+            ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+            document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+            showToast(`Рейсы авто ${getVehicleById(vehicleId).label} скопированы`, 'success');
+        }
+
+        function openYandexRoute(lat, lng) { if (lat == null || lng == null) return showToast('Нет координат', 'warning'); window.open(`https://yandex.ru/maps/?rtext=~${lat},${lng}&rtt=auto`, '_blank'); }
+        function open2GisRoute(lat, lng) { if (lat == null || lng == null) return showToast('Нет координат', 'warning'); window.open(`https://2gis.ru/togliatti/directions/points/%7C${lng}%2C${lat}`, '_blank'); }
 
         let pendingKioskCommand = null;
         const KIOSK_CMD_LABELS = { FILL_5L: 'Налить 5 литров', FILL_19L: 'Налить 19 литров', REBOOT: 'Перезагрузить киоск', LOG_10: 'Последние 10 продаж' };
+
         function requestKioskCommand(kioskId, cmd, autoExecute = false) {
             if (!isAdminMode()) return;
             pendingKioskCommand = { kioskId, cmd };
             document.getElementById('kioskCmdTitle').textContent = `Киоск №${kioskId} — ${KIOSK_CMD_LABELS[cmd] || cmd}`;
-            document.getElementById('kioskCmdDesc').textContent = `Подтвердите отправку команды «${KIOSK_CMD_LABELS[cmd] || cmd}».`;
+            document.getElementById('kioskCmdDesc').textContent = `Подтвердите отправку команды «${KIOSK_CMD_LABELS[cmd] || cmd}» на киоск №${kioskId}.`;
             document.getElementById('kioskCmdOutput').classList.add('hidden');
             document.getElementById('kioskCmdRichOutput').classList.add('hidden');
             document.getElementById('kioskCmdConfirmBtn').classList.toggle('hidden', autoExecute);
+            document.getElementById('kioskCmdOpenTabBtn').classList.add('hidden');
             openModal('kioskCmdModal');
             if (autoExecute) executePendingKioskCommand();
         }
-        function openPendingKioskCommandInTab() { if (!pendingKioskCommand) return; window.open(`${KIOSK_CONTROL_BASE_URL}/command?cmd=${encodeURIComponent(pendingKioskCommand.cmd)}&id=${encodeURIComponent(pendingKioskCommand.kioskId)}&city=TLT`, '_blank'); }
+
+        function openPendingKioskCommandInTab() {
+            if (!pendingKioskCommand) return;
+            const { kioskId, cmd } = pendingKioskCommand;
+            window.open(`${KIOSK_CONTROL_BASE_URL}/command?cmd=${encodeURIComponent(cmd)}&id=${encodeURIComponent(kioskId)}&city=TLT`, '_blank');
+        }
+
         async function executePendingKioskCommand() {
             if (!pendingKioskCommand) return;
             const { kioskId, cmd } = pendingKioskCommand;
             const proxyBase = (state.kioskProxyUrl || '').trim();
-            const url = proxyBase ? `${proxyBase}${proxyBase.includes('?') ? '&' : '?'}cmd=${encodeURIComponent(cmd)}&id=${encodeURIComponent(kioskId)}&city=TLT` : `${KIOSK_CONTROL_BASE_URL}/command?cmd=${encodeURIComponent(cmd)}&id=${encodeURIComponent(kioskId)}&city=TLT`;
+            const isValidProxy = /^https?:\/\//i.test(proxyBase);
+            const url = isValidProxy ? `${proxyBase}${proxyBase.includes('?') ? '&' : '?'}cmd=${encodeURIComponent(cmd)}&id=${encodeURIComponent(kioskId)}&city=TLT` : `${KIOSK_CONTROL_BASE_URL}/command?cmd=${encodeURIComponent(cmd)}&id=${encodeURIComponent(kioskId)}&city=TLT`;
+            const descEl = document.getElementById('kioskCmdDesc'), outEl = document.getElementById('kioskCmdOutput'), richEl = document.getElementById('kioskCmdRichOutput');
+            document.getElementById('kioskCmdConfirmBtn').classList.add('hidden');
+            if (proxyBase && !isValidProxy) {
+                descEl.textContent = 'В настройках указан некорректный URL прокси.';
+                outEl.textContent = 'Укажите URL вида https://script.google.com/macros/s/.../exec';
+                outEl.classList.remove('hidden'); return;
+            }
+            descEl.textContent = `Отправка команды ${cmd} для киоска №${kioskId}...`;
             try {
-                const resp = await fetch(url, proxyBase ? {} : { credentials: 'include' });
+                const resp = await fetch(url, isValidProxy ? {} : { credentials: 'include' });
                 const text = await resp.text();
-                const out = document.getElementById('kioskCmdOutput');
-                out.textContent = text || '(пустой ответ)'; out.classList.remove('hidden');
+                descEl.textContent = resp.ok ? 'Результат выполнения:' : `Ошибка сервера (HTTP ${resp.status}):`;
+                let parsed = null; try { parsed = JSON.parse(text); } catch (e) {}
+                if (parsed && (parsed.ANS !== undefined || parsed.CODE !== undefined)) {
+                    const lines = String(parsed.ANS || '').trim().split(/\r?\n/).filter(Boolean);
+                    const rows = lines.map(l => {
+                        const m = l.trim().match(/^\[\d+\]\s+(\d{2}\.\d{2}\.\d{2})\s+(\d{2}:\d{2})\s+(\d+)\s*r\s+(\d+)\s*l\s+(.+)$/i);
+                        return m ? { date: m[1], time: m[2], rub: m[3], liters: m[4], isCard: /CARD/i.test(m[5]), rawPay: m[5].trim() } : null;
+                    }).filter(Boolean);
+                    if (rows.length > 0) {
+                        richEl.innerHTML = `<div class="border border-slate-200 rounded-xl overflow-hidden bg-white"><table class="w-full text-left border-collapse text-xs"><thead class="bg-slate-50 border-b border-slate-200 text-slate-500"><tr><th class="py-2 px-3">Дата</th><th class="py-2 px-3">Сумма</th><th class="py-2 px-3">Объём</th><th class="py-2 px-3">Оплата</th></tr></thead><tbody class="divide-y divide-slate-100">${rows.map(r => `<tr><td class="py-2 px-3">${escapeHtml(r.date)} ${escapeHtml(r.time)}</td><td class="py-2 px-3 font-bold">${escapeHtml(r.rub)} ₽</td><td class="py-2 px-3 text-sky-700 font-semibold">${escapeHtml(r.liters)} л</td><td class="py-2 px-3">${escapeHtml(r.isCard ? 'Карта' : 'Наличные')}</td></tr>`).join('')}</tbody></table></div>${parsed.CODE ? `<div class="px-3 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold text-center">${escapeHtml(parsed.CODE)}</div>` : ''}`;
+                        richEl.classList.remove('hidden'); return;
+                    }
+                }
+                outEl.textContent = text || '(пустой ответ)'; outEl.classList.remove('hidden');
             } catch (err) {
-                const out = document.getElementById('kioskCmdOutput');
-                out.textContent = `Ошибка: ${err.message}`; out.classList.remove('hidden');
+                descEl.textContent = proxyBase ? 'Ошибка обращения к прокси:' : 'Браузер заблокировал прямой запрос (HTTP/CORS).';
+                outEl.textContent = `URL: ${url}\nОшибка: ${err.message}`; outEl.classList.remove('hidden');
                 document.getElementById('kioskCmdOpenTabBtn').classList.remove('hidden');
             }
         }
 
+        window.requestKioskCommand = requestKioskCommand;
+        window.executePendingKioskCommand = executePendingKioskCommand;
+        window.openPendingKioskCommandInTab = openPendingKioskCommandInTab;
+
         window.addEventListener('DOMContentLoaded', () => {
-            if (window.lucide) window.lucide.createIcons();
+            if (window.lucide?.createIcons) window.lucide.createIcons();
             document.addEventListener('click', (e) => {
                 if (!state.mobileMenuOpen) return;
                 const menu = document.getElementById('collapsibleNavMenu'), btn = document.getElementById('btnToggleMenu');
                 if (menu && btn && !menu.contains(e.target) && !btn.contains(e.target)) toggleMobileMenu(false);
             });
             document.addEventListener('visibilitychange', () => {
-                if (!document.hidden && state.pendingRefreshWhileHidden) {
-                    state.pendingRefreshWhileHidden = false;
+                if (!document.hidden && state.pendingRefreshOnVisible) {
+                    state.pendingRefreshOnVisible = false;
                     fetchGoogleSheetData(true);
                 }
             });
-            window.addEventListener('beforeunload', () => cleanupMapInstance());
             window.addEventListener('resize', () => { toggleMobileSheet(state.mobileSheetExpanded); if (map) map.invalidateSize(); });
-            initMap(); initMobileSheetTouchGestures(); applyUserRoleUI(); toggleMapLegend(false); updateSavedShiftHeaderBadge(); toggleMobileSheet(false); setupAutoRefreshTimer(); fetchGoogleSheetData(true);
+            window.addEventListener('beforeunload', cleanupMapInstance);
+            initMap(); initMobileSheetTouchGestures(); applyUserRoleUI(); toggleMapLegend(false);
+            updateSavedShiftHeaderBadge(); toggleMobileSheet(false); setupAutoRefreshTimer(); fetchGoogleSheetData(true);
+        });
+
+        window.addEventListener('load', () => {
+            if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost')) {
+                navigator.serviceWorker.register('./sw.js').catch(() => {});
+            }
         });
     </script>
 </body>
