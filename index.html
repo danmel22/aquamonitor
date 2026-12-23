@@ -1340,7 +1340,13 @@
 
             if (typeof L.markerClusterGroup === 'function') {
                 clusterGroup = L.markerClusterGroup({
-                    maxClusterRadius: 48, spiderfyOnMaxZoom: true, showCoverageOnHover: false, zoomToBoundsOnClick: true,
+                    maxClusterRadius: 48,
+                    spiderfyOnMaxZoom: true,
+                    showCoverageOnHover: false,
+                    zoomToBoundsOnClick: true,
+                    chunkedLoading: true,
+                    chunkInterval: 120,
+                    chunkDelay: 25,
                     clusterPane: 'markerPane',
                     iconCreateFunction: function (cluster) {
                         const childMarkers = cluster.getAllChildMarkers();
@@ -1403,12 +1409,9 @@
             const shiftInfo = getAssignedShiftPlanInfo(kiosk.id);
             const shiftTag = shiftInfo ? `${shiftInfo.plan.plate || shiftInfo.plan.machineLabel}:${shiftInfo.plan.color}` : '';
             const attn = isKioskNeedsAttention(kiosk) ? '1' : '0';
-            const anomaly = kiosk.hasSalesAnomaly ? '1' : '0';
             const pct = kiosk.levelInfo ? kiosk.levelInfo.percent : 0;
-            const disp = kiosk.levelInfo ? kiosk.levelInfo.displayValue : '';
-            const upd = kiosk.timeInfo ? kiosk.timeInfo.formatted : '';
             const probs = kiosk.problems ? kiosk.problems.join('|') : '';
-            return `${kiosk.lat}|${kiosk.lng}|${kiosk.status}|${pct}|${disp}|${upd}|${shiftTag}|${attn}|${anomaly}|${kiosk.temp}|${kiosk.soldSinceVisitLiters}|${probs}|${isAdminMode() ? 'A' : 'D'}`;
+            return `${kiosk.lat}|${kiosk.lng}|${kiosk.status}|${pct}|${shiftTag}|${attn}|${probs}|${isAdminMode() ? 'A' : 'D'}`;
         }
 
         function buildMarkerIcon(kiosk) {
@@ -1443,9 +1446,6 @@
             if (kiosk.status === 'offline') {
                 addReason(kiosk.timeInfo?.minutesAgo ? `Без связи (${kiosk.timeInfo.minutesAgo} мин)` : 'Без связи (>60 мин)');
             }
-            if (kiosk.hasSalesAnomaly) {
-                addReason('Аномалия продаж');
-            }
             return reasons;
         }
 
@@ -1454,7 +1454,7 @@
             const shiftInfo = getAssignedShiftPlanInfo(kiosk.id);
             const statusText = kiosk.levelInfo && kiosk.levelInfo.isNumeric ? meta.shortLabel : meta.label;
             const hasCoords = kiosk.hasValidCoords && kiosk.lat != null && kiosk.lng != null;
-            const attentionReasons = isKioskNeedsAttention(kiosk) || kiosk.hasSalesAnomaly ? getPopupAttentionReasons(kiosk) : [];
+            const attentionReasons = isKioskNeedsAttention(kiosk) ? getPopupAttentionReasons(kiosk) : [];
             const attentionBlockHtml = attentionReasons.length > 0 ? `
                 <div class="rounded-xl bg-red-50/90 border border-red-200/90 p-2 space-y-1">
                     <div class="text-[10px] font-extrabold uppercase tracking-wider text-red-700">Внимание</div>
@@ -1522,15 +1522,17 @@
             isRefreshingMarkers = true;
             try {
                 const useCluster = Boolean(state.clusteringEnabled && clusterGroup);
-                const bounds = !useCluster && map.getBounds ? map.getBounds().pad(0.25) : null;
+                const isLargeNetwork = state.filteredKiosks.length > 250;
+                const bounds = ((!useCluster || isLargeNetwork) && map.getBounds) ? map.getBounds().pad(0.25) : null;
                 const openId = map._popup?._source?.options?.kioskId || state.selectedKioskId;
                 const desiredIds = new Set();
                 const clusterAdds = [], plainAdds = [], attentionAdds = [];
+                const clusterRemoves = [], plainRemoves = [], attentionRemoves = [];
 
                 for (let i = 0; i < state.filteredKiosks.length; i++) {
                     const k = state.filteredKiosks[i];
                     if (!k.hasValidCoords) continue;
-                    if (!useCluster && bounds && !bounds.contains([k.lat, k.lng]) && k.id !== openId) continue;
+                    if (bounds && !bounds.contains([k.lat, k.lng]) && k.id !== openId) continue;
                     desiredIds.add(k.id);
 
                     const isAttention = isKioskNeedsAttention(k);
@@ -1540,9 +1542,10 @@
 
                     if (!marker || forceRebuild || markerSignaturesById[k.id] !== sig || markerLayerModeById[k.id] !== targetMode) {
                         if (marker) {
-                            clusterGroup?.removeLayer(marker);
-                            plainMarkerGroup?.removeLayer(marker);
-                            attentionMarkerGroup?.removeLayer(marker);
+                            const prevMode = markerLayerModeById[k.id];
+                            if (prevMode === 'cluster') clusterRemoves.push(marker);
+                            else if (prevMode === 'plain') plainRemoves.push(marker);
+                            else if (prevMode === 'attention') attentionRemoves.push(marker);
                         }
                         marker = L.marker([k.lat, k.lng], {
                             icon: buildMarkerIcon(k),
@@ -1563,18 +1566,37 @@
                 Object.keys(markersById).forEach((id) => {
                     if (!desiredIds.has(id)) {
                         const old = markersById[id];
-                        clusterGroup?.removeLayer(old);
-                        plainMarkerGroup?.removeLayer(old);
-                        attentionMarkerGroup?.removeLayer(old);
+                        const prevMode = markerLayerModeById[id];
+                        if (prevMode === 'cluster') clusterRemoves.push(old);
+                        else if (prevMode === 'plain') plainRemoves.push(old);
+                        else if (prevMode === 'attention') attentionRemoves.push(old);
                         delete markersById[id];
                         delete markerSignaturesById[id];
                         delete markerLayerModeById[id];
                     }
                 });
 
+                if (clusterRemoves.length > 0 && clusterGroup) clusterGroup.removeLayers(clusterRemoves);
+                if (plainRemoves.length > 0 && plainMarkerGroup && typeof plainMarkerGroup.removeLayers === 'function') {
+                    plainMarkerGroup.removeLayers(plainRemoves);
+                } else if (plainRemoves.length > 0 && plainMarkerGroup) {
+                    for (let i = 0; i < plainRemoves.length; i++) plainMarkerGroup.removeLayer(plainRemoves[i]);
+                }
+                if (attentionRemoves.length > 0 && attentionMarkerGroup && typeof attentionMarkerGroup.removeLayers === 'function') {
+                    attentionMarkerGroup.removeLayers(attentionRemoves);
+                } else if (attentionRemoves.length > 0 && attentionMarkerGroup) {
+                    for (let i = 0; i < attentionRemoves.length; i++) attentionMarkerGroup.removeLayer(attentionRemoves[i]);
+                }
+
                 if (clusterAdds.length > 0 && clusterGroup) clusterGroup.addLayers(clusterAdds);
-                if (plainAdds.length > 0 && plainMarkerGroup) plainAdds.forEach(m => plainMarkerGroup.addLayer(m));
-                if (attentionAdds.length > 0 && attentionMarkerGroup) attentionAdds.forEach(m => attentionMarkerGroup.addLayer(m));
+                if (plainAdds.length > 0 && plainMarkerGroup) {
+                    if (typeof plainMarkerGroup.addLayers === 'function') plainMarkerGroup.addLayers(plainAdds);
+                    else for (let i = 0; i < plainAdds.length; i++) plainMarkerGroup.addLayer(plainAdds[i]);
+                }
+                if (attentionAdds.length > 0 && attentionMarkerGroup) {
+                    if (typeof attentionMarkerGroup.addLayers === 'function') attentionMarkerGroup.addLayers(attentionAdds);
+                    else for (let i = 0; i < attentionAdds.length; i++) attentionMarkerGroup.addLayer(attentionAdds[i]);
+                }
             } finally {
                 isRefreshingMarkers = false;
             }
@@ -1586,7 +1608,15 @@
             container.innerHTML = '';
             state.renderedListCount = 0;
             if (state.filteredKiosks.length === 0) {
-                container.innerHTML = `<div class="text-center py-10 px-4"><div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-2.5"><i data-lucide="search-x" class="w-6 h-6"></i></div><p class="text-sm font-bold text-slate-700">Киоски не найдены</p><p class="text-xs text-slate-500 mt-1">Попробуйте изменить фильтр или поисковый запрос</p></div>`;
+                container.innerHTML = `
+                    <div class="text-center py-10 px-4">
+                        <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-2.5">
+                            <i data-lucide="search-x" class="w-6 h-6"></i>
+                        </div>
+                        <p class="text-sm font-bold text-slate-700">Киоски не найдены</p>
+                        <p class="text-xs text-slate-500 mt-1">Попробуйте изменить фильтр или поисковый запрос</p>
+                    </div>
+                `;
                 if (window.lucide) window.lucide.createIcons();
                 return;
             }
