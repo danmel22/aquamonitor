@@ -652,7 +652,12 @@
                 </div>
 
                 <div>
-                    <label for="kioskProxyUrlInput" class="block text-xs font-semibold text-slate-700 mb-1.5">URL прокси управления киосками (Google Apps Script)</label>
+                    <label for="taskCompleteUrlInput" class="block text-xs font-semibold text-slate-700 mb-1.5">URL закрытия задач (Google Apps Script)</label>
+                    <input id="taskCompleteUrlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 outline-none text-xs sm:text-sm">
+                </div>
+
+                <div>
+                    <label for="kioskProxyUrlInput" class="block text-xs font-semibold text-slate-700 mb-1.5">URL прокси управления киосками (опционально)</label>
                     <input id="kioskProxyUrlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 outline-none text-xs sm:text-sm">
                 </div>
 
@@ -778,6 +783,27 @@
         </div>
     </div>
 
+    <!-- МОДАЛЬНОЕ ОКНО: ПОДТВЕРЖДЕНИЕ ЗАКРЫТИЯ ЗАДАЧИ -->
+    <div id="confirmTaskModal" class="hidden fixed inset-0 z-[60] bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-sm overflow-hidden">
+            <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-600"></i>
+                    <h2 class="font-bold text-slate-900 text-base">Закрыть задачу?</h2>
+                </div>
+                <button onclick="closeModal('confirmTaskModal')" class="p-1.5 rounded-xl text-slate-400 hover:bg-slate-100"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <div class="p-5 space-y-2.5">
+                <div id="confirmTaskTitle" class="text-xs font-extrabold text-slate-800"></div>
+                <div id="confirmTaskText" class="text-xs text-slate-600 bg-slate-50 p-3 rounded-xl border border-slate-200"></div>
+            </div>
+            <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-100 flex justify-end gap-2">
+                <button onclick="closeModal('confirmTaskModal')" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-200/70">Отмена</button>
+                <button onclick="executeCompleteTask()" class="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white">Выполнено</button>
+            </div>
+        </div>
+    </div>
+
     <!-- МОДАЛЬНОЕ ОКНО: УПРАВЛЕНИЕ КИОСКОМ -->
     <div id="kioskCmdModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
         <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-md overflow-hidden">
@@ -809,6 +835,7 @@
            КОНСТАНТЫ И КОНФИГУРАЦИЯ
            ========================================================================= */
         const DEFAULT_SHEET_URL = 'https://docs.google.com/spreadsheets/d/1JTlOzvO-gUUVt8RIZ0uKg0hlYsM_I_LywAz3ncMnRcw';
+        const DEFAULT_TASK_COMPLETE_URL = 'https://script.google.com/macros/s/AKfycbyJY2LN8Nr3agAb3Gc67Lrz-JmkADlr38kZIYWZ5Ge2O4Z5C-qxP-Kqp4jjV9dmhBRP/exec';
         const KIOSK_CONTROL_BASE_URL = 'http://80.234.108.101:9191';
         const ADMIN_PIN_CODE = '1234';
         const OFFLINE_THRESHOLD_MINUTES = 60;
@@ -839,7 +866,8 @@
             USER_ROLE: 'aquamonitor_user_role_v2',
             ADMIN_PIN: 'aquamonitor_admin_pin_v2',
             SAVED_SHIFT_PLANS: 'aquamonitor_saved_shift_plans_v2',
-            KIOSK_PROXY_URL: 'aquamonitor_kiosk_proxy_url_v1'
+            KIOSK_PROXY_URL: 'aquamonitor_kiosk_proxy_url_v1',
+            TASK_COMPLETE_URL: 'aquamonitor_task_complete_url_v1'
         };
 
         const TEXT_LEVEL_PERCENT = {
@@ -885,6 +913,7 @@
 
         const state = {
             sheetUrl: localStorage.getItem(STORAGE_KEYS.SHEET_URL) || DEFAULT_SHEET_URL,
+            taskCompleteUrl: localStorage.getItem(STORAGE_KEYS.TASK_COMPLETE_URL) || DEFAULT_TASK_COMPLETE_URL,
             kioskProxyUrl: localStorage.getItem(STORAGE_KEYS.KIOSK_PROXY_URL) || '',
             refreshIntervalSec: parseInt(localStorage.getItem(STORAGE_KEYS.REFRESH_SEC) || '60', 10),
             refreshTimerId: null,
@@ -906,6 +935,7 @@
             unmatchedSheetList: [],
             savedShiftPlans: loadSavedShiftPlansFromStorage(),
             savedShiftPlansBackup: null,
+            pendingTaskClose: null,
             tripPlanner: {
                 editingPlanId: null,
                 selectedVehicleId: '567',
@@ -1085,6 +1115,62 @@
 
         function openModal(id) { document.getElementById(id)?.classList.remove('hidden'); }
         function closeModal(id) { document.getElementById(id)?.classList.add('hidden'); }
+
+        /* =========================================================================
+           ЗАКРЫТИЕ ЗАДАЧ ЧЕРЕЗ GOOGLE APPS SCRIPT
+           ========================================================================= */
+        function requestCompleteTask(kioskId, taskText) {
+            if (!isAdminMode()) return;
+            state.pendingTaskClose = { kioskId: String(kioskId), taskText: String(taskText || '') };
+            const titleEl = document.getElementById('confirmTaskTitle');
+            const textEl = document.getElementById('confirmTaskText');
+            if (titleEl) titleEl.textContent = `Киоск №${kioskId}`;
+            if (textEl) textEl.textContent = taskText;
+            openModal('confirmTaskModal');
+            if (window.lucide?.createIcons) window.lucide.createIcons();
+        }
+        window.requestCompleteTask = requestCompleteTask;
+
+        async function executeCompleteTask() {
+            if (!state.pendingTaskClose) return;
+            const { kioskId, taskText } = state.pendingTaskClose;
+            closeModal('confirmTaskModal');
+
+            const endpoint = (state.taskCompleteUrl || DEFAULT_TASK_COMPLETE_URL || '').trim();
+            if (!endpoint || !/^https?:\/\//i.test(endpoint)) {
+                showToast('Укажите корректный URL закрытия задач в настройках', 'warning');
+                openSheetsModal();
+                return;
+            }
+
+            try {
+                const url = `${endpoint}${endpoint.includes('?') ? '&' : '?'}action=complete_task&id=${encodeURIComponent(kioskId)}&task=${encodeURIComponent(taskText)}&sender=${encodeURIComponent('АкваМонитор')}`;
+                const resp = await fetch(url, { method: 'GET', cache: 'no-store' });
+                const data = await resp.json().catch(() => ({}));
+                if (!resp.ok || data.ok === false) {
+                    throw new Error(data.error || `HTTP ${resp.status}`);
+                }
+
+                const kiosk = state.kiosks.find(k => k.id === String(kioskId));
+                if (kiosk && Array.isArray(kiosk.problems)) {
+                    kiosk.problems = kiosk.problems.filter(p => !String(p).startsWith('📋'));
+                }
+                statsCache = { ref: null, stats: null };
+                updateKpiAndFilterCounts();
+                applyFilters();
+                showToast(
+                    data.closed
+                        ? `Задача на киоске №${kioskId} отмечена как выполненная`
+                        : `Активная задача по киоску №${kioskId} не найдена в таблице`,
+                    data.closed ? 'success' : 'warning'
+                );
+            } catch (err) {
+                showToast(`Не удалось закрыть задачу: ${err.message || 'ошибка сети'}`, 'error');
+            } finally {
+                state.pendingTaskClose = null;
+            }
+        }
+        window.executeCompleteTask = executeCompleteTask;
 
         function formatOffsetDateTime(minutesAgo) {
             const d = new Date(Date.now() - minutesAgo * 60000);
@@ -1668,7 +1754,18 @@
                             <span class="inline-flex items-center px-2 py-0.5 rounded-lg text-[10px] font-semibold border ${meta.badgeBg}">${escapeHtml(meta.shortLabel)}</span>
                             <span class="text-[11px] text-slate-400 truncate">${escapeHtml(k.timeInfo.formatted)}</span>
                         </div>
-                        ${monProblems.length > 0 ? `<div class="mt-1.5 flex flex-wrap gap-1">${monProblems.map(p => `<span class="px-1.5 py-0.5 rounded bg-red-50 text-red-700 border border-red-200 text-[10px] font-semibold">${escapeHtml(p)}</span>`).join('')}</div>` : ''}
+                        ${monProblems.length > 0 ? `<div class="mt-1.5 flex flex-wrap gap-1">${monProblems.map(p => {
+                            const isTask = p.startsWith('📋');
+                            if (isTask && isAdminMode()) {
+                                const cleanTask = p.replace(/^📋\s*/, '');
+                                const encodedTask = encodeURIComponent(cleanTask);
+                                return `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-red-50 text-red-700 border border-red-200 text-[10px] font-semibold">
+                                    ${escapeHtml(p)}
+                                    <button onclick="event.stopPropagation(); requestCompleteTask('${escapeHtml(k.id)}', decodeURIComponent('${encodedTask}'))" class="ml-0.5 px-1.5 py-0.5 rounded bg-emerald-600 hover:bg-emerald-700 text-white text-[9px] font-extrabold transition" title="Отметить выполненной">Выполнено</button>
+                                </span>`;
+                            }
+                            return `<span class="px-1.5 py-0.5 rounded bg-red-50 text-red-700 border border-red-200 text-[10px] font-semibold">${escapeHtml(p)}</span>`;
+                        }).join('')}</div>` : ''}
                         ${!k.hasValidCoords ? '<div class="mt-1 text-[10px] font-semibold text-purple-600">Нет координат на карте</div>' : ''}
                     </div>`;
                 fragment.appendChild(card);
@@ -1704,6 +1801,7 @@
 
         function openSheetsModal() {
             document.getElementById('sheetUrlInput').value = state.sheetUrl;
+            document.getElementById('taskCompleteUrlInput').value = state.taskCompleteUrl || DEFAULT_TASK_COMPLETE_URL;
             document.getElementById('kioskProxyUrlInput').value = state.kioskProxyUrl || '';
             document.getElementById('refreshIntervalSelect').value = String(state.refreshIntervalSec);
             openModal('sheetsModal');
@@ -1711,20 +1809,25 @@
 
         function resetDefaultSheetUrl() {
             document.getElementById('sheetUrlInput').value = DEFAULT_SHEET_URL;
+            document.getElementById('taskCompleteUrlInput').value = DEFAULT_TASK_COMPLETE_URL;
         }
 
         function saveSheetsSettings() {
             const urlVal = (document.getElementById('sheetUrlInput')?.value || '').trim();
+            const taskUrlVal = (document.getElementById('taskCompleteUrlInput')?.value || '').trim();
             const secVal = parseInt(document.getElementById('refreshIntervalSelect')?.value || '60', 10);
             const proxyVal = (document.getElementById('kioskProxyUrlInput')?.value || '').trim();
             if (!urlVal) return showToast('Укажите ссылку на Google Таблицу', 'error');
+            if (taskUrlVal && !/^https?:\/\//i.test(taskUrlVal)) return showToast('URL закрытия задач должен начинаться с https:// или http://', 'error');
             if (proxyVal && !/^https?:\/\//i.test(proxyVal)) return showToast('URL прокси должен начинаться с https:// или http://', 'error');
             state.sheetUrl = urlVal;
+            state.taskCompleteUrl = taskUrlVal || DEFAULT_TASK_COMPLETE_URL;
             state.kioskProxyUrl = proxyVal;
             state.refreshIntervalSec = isNaN(secVal) ? 60 : secVal;
             state.hasFittedInitialBounds = false;
             sheetParseCache = { hash: null, kiosks: null, unmatched: null, timestamp: 0 };
             localStorage.setItem(STORAGE_KEYS.SHEET_URL, state.sheetUrl);
+            localStorage.setItem(STORAGE_KEYS.TASK_COMPLETE_URL, state.taskCompleteUrl);
             localStorage.setItem(STORAGE_KEYS.KIOSK_PROXY_URL, state.kioskProxyUrl);
             localStorage.setItem(STORAGE_KEYS.REFRESH_SEC, String(state.refreshIntervalSec));
             closeModal('sheetsModal');
@@ -2471,21 +2574,115 @@
                 descEl.textContent = resp.ok ? 'Результат выполнения:' : `Ошибка сервера (HTTP ${resp.status}):`;
                 let parsed = null; try { parsed = JSON.parse(text); } catch (e) {}
                 if (parsed && (parsed.ANS !== undefined || parsed.CODE !== undefined)) {
-                    const lines = String(parsed.ANS || '').trim().split(/\r?\n/).filter(Boolean);
+                    const rawAns = String(parsed.ANS || '').trim();
+                    const cleanCode = String(parsed.CODE || '').replace(/\\n|\r|\n/g, ' ').replace(/\s+/g, ' ').trim();
+
+                    // Парсим строки продаж из LOG_10 и поддерживаем возможный состав купюр/монет в скобках или отдельных строках
+                    const lines = rawAns ? rawAns.split(/\r?\n/).map(l => l.trim()).filter(Boolean) : [];
+                    const denomDefs = [
+                        { label: '1 ₽ монета', short: '1 ₽ (мон.)' },
+                        { label: '2 ₽ монета', short: '2 ₽ (мон.)' },
+                        { label: '5 ₽ монета', short: '5 ₽ (мон.)' },
+                        { label: '10 ₽ монета', short: '10 ₽ (мон.)' },
+                        { label: '10 ₽ купюра', short: '10 ₽ (куп.)' },
+                        { label: '50 ₽ купюра', short: '50 ₽' },
+                        { label: '100 ₽ купюра', short: '100 ₽' },
+                        { label: '200 ₽ купюра', short: '200 ₽' },
+                        { label: '500 ₽ купюра', short: '500 ₽' },
+                        { label: '1000 ₽ купюра', short: '1000 ₽' },
+                        { label: '5000 ₽ купюра', short: '5000 ₽' }
+                    ];
+
+                    const parseCashDenominations = (tailStr) => {
+                        const raw = String(tailStr || '').trim();
+                        if (!raw || /^(CARD|CASH)$/i.test(raw)) return [];
+                        const parts = raw.split(',').map(p => p.trim()).filter(Boolean);
+                        if (parts.length < 2) return [];
+                        const used = [];
+                        parts.forEach((p, idx) => {
+                            const num = parseInt(p.replace(/[^\d-]/g, ''), 10);
+                            if (!isNaN(num) && num > 0) {
+                                const def = denomDefs[idx] || { short: `Поз. ${idx + 1}` };
+                                used.push(`${def.short} × ${num}`);
+                            }
+                        });
+                        return used;
+                    };
+
                     const rows = lines.map(l => {
-                        const m = l.trim().match(/^\[\d+\]\s+(\d{2}\.\d{2}\.\d{2})\s+(\d{2}:\d{2})\s+(\d+)\s*r\s+(\d+)\s*l\s+(.+)$/i);
-                        return m ? { date: m[1], time: m[2], rub: m[3], liters: m[4], isCard: /CARD/i.test(m[5]), rawPay: m[5].trim() } : null;
+                        const m = l.match(/^\[\d+\]\s+(\d{2}\.\d{2}\.\d{2})\s+(\d{2}:\d{2})\s+(\d+)\s*(?:r|руб\.?)\s+(\d+)\s*(?:l|л\.?)\s+(.+)$/i);
+                        if (!m) return null;
+
+                        const rub = parseInt(m[3], 10) || 0;
+                        const liters = parseInt(m[4], 10) || 0;
+                        const tail = m[5].trim();
+                        const isCard = /\bCARD\b/i.test(tail);
+                        const cashDenoms = isCard ? [] : parseCashDenominations(tail);
+
+                        return {
+                            date: m[1],
+                            time: m[2],
+                            rub,
+                            liters,
+                            isCard,
+                            cashDenoms
+                        };
                     }).filter(Boolean);
+
+                    const partsHtml = [];
+
                     if (rows.length > 0) {
-                        richEl.innerHTML = `<div class="border border-slate-200 rounded-xl overflow-hidden bg-white"><table class="w-full text-left border-collapse text-xs"><thead class="bg-slate-50 border-b border-slate-200 text-slate-500"><tr><th class="py-2 px-3">Дата</th><th class="py-2 px-3">Сумма</th><th class="py-2 px-3">Объём</th><th class="py-2 px-3">Оплата</th></tr></thead><tbody class="divide-y divide-slate-100">${rows.map(r => `<tr><td class="py-2 px-3">${escapeHtml(r.date)} ${escapeHtml(r.time)}</td><td class="py-2 px-3 font-bold">${escapeHtml(r.rub)} ₽</td><td class="py-2 px-3 text-sky-700 font-semibold">${escapeHtml(r.liters)} л</td><td class="py-2 px-3">${escapeHtml(r.isCard ? 'Карта' : 'Наличные')}</td></tr>`).join('')}</tbody></table></div>${parsed.CODE ? `<div class="px-3 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold text-center">${escapeHtml(parsed.CODE)}</div>` : ''}`;
-                        richEl.classList.remove('hidden'); return;
+                        partsHtml.push(`
+                            <div class="border border-slate-200 rounded-xl overflow-hidden bg-white">
+                                <table class="w-full text-left border-collapse text-xs">
+                                    <thead class="bg-slate-50 border-b border-slate-200 text-slate-500">
+                                        <tr><th class="py-2 px-3">Дата</th><th class="py-2 px-3">Сумма</th><th class="py-2 px-3">Объём</th><th class="py-2 px-3">Оплата</th></tr>
+                                    </thead>
+                                    <tbody class="divide-y divide-slate-100">
+                                        ${rows.map(r => {
+                                            const payBadge = r.isCard
+                                                ? '<span class="px-1.5 py-0.5 rounded bg-sky-50 text-sky-700 border border-sky-200 text-[10px] font-bold">Карта</span>'
+                                                : '<span class="px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-bold">Наличные</span>';
+                                            const denomsHtml = (!r.isCard && r.cashDenoms.length > 0)
+                                                ? `<div class="mt-1 flex flex-wrap gap-1">${r.cashDenoms.map(d => `<span class="px-1.5 py-0.5 rounded-md bg-amber-50/90 text-amber-900 border border-amber-200/80 text-[10px] font-semibold">${escapeHtml(d)}</span>`).join('')}</div>`
+                                                : '';
+                                            return `<tr>
+                                                <td class="py-2 px-3 align-top whitespace-nowrap">${escapeHtml(r.date)} ${escapeHtml(r.time)}</td>
+                                                <td class="py-2 px-3 align-top font-bold whitespace-nowrap">${escapeHtml(r.rub)} ₽</td>
+                                                <td class="py-2 px-3 align-top text-sky-700 font-semibold whitespace-nowrap">${escapeHtml(r.liters)} л</td>
+                                                <td class="py-2 px-3 align-top">${payBadge}${denomsHtml}</td>
+                                            </tr>`;
+                                        }).join('')}
+                                    </tbody>
+                                </table>
+                            </div>
+                        `);
+                    } else if (rawAns) {
+                        partsHtml.push(`<pre class="p-3 rounded-xl bg-slate-900 text-emerald-300 text-[11px] font-mono overflow-x-auto whitespace-pre-wrap">${escapeHtml(rawAns)}</pre>`);
+                    }
+
+                    if (cleanCode) {
+                        const isSuccess = /выполнен|ok|success/i.test(cleanCode);
+                        partsHtml.push(`
+                            <div class="px-3.5 py-2.5 rounded-xl border text-xs font-extrabold text-center ${isSuccess ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-sky-50 border-sky-200 text-sky-800'}">
+                                ${escapeHtml(cleanCode)}
+                            </div>
+                        `);
+                    }
+
+                    if (partsHtml.length > 0) {
+                        richEl.innerHTML = partsHtml.join('');
+                        richEl.classList.remove('hidden');
+                        return;
                     }
                 }
                 outEl.textContent = text || '(пустой ответ)'; outEl.classList.remove('hidden');
             } catch (err) {
                 descEl.textContent = proxyBase ? 'Ошибка обращения к прокси:' : 'Браузер заблокировал прямой запрос (HTTP/CORS).';
                 outEl.textContent = `URL: ${url}\nОшибка: ${err.message}`; outEl.classList.remove('hidden');
-                document.getElementById('kioskCmdOpenTabBtn').classList.remove('hidden');
+                if (!isValidProxy) {
+                    document.getElementById('kioskCmdOpenTabBtn').classList.remove('hidden');
+                }
             }
         }
 
@@ -2506,7 +2703,10 @@
                     fetchGoogleSheetData(true);
                 }
             });
-            window.addEventListener('resize', () => { toggleMobileSheet(state.mobileSheetExpanded); if (map) map.invalidateSize(); });
+            window.addEventListener('resize', () => {
+                if (window.innerWidth < 1024) toggleMobileSheet(state.mobileSheetExpanded);
+                if (map) map.invalidateSize();
+            });
             window.addEventListener('beforeunload', cleanupMapInstance);
             initMap(); initMobileSheetTouchGestures(); applyUserRoleUI(); toggleMapLegend(false);
             updateSavedShiftHeaderBadge(); toggleMobileSheet(false); setupAutoRefreshTimer(); fetchGoogleSheetData(true);
