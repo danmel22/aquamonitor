@@ -1379,7 +1379,8 @@
             map.on('popupopen', mapPopupOpenHandler);
 
             mapMoveHandler = () => {
-                if (!state.clusteringEnabled && plainMarkerGroup) {
+                const isLargeNetwork = state.filteredKiosks.length > 250;
+                if ((!state.clusteringEnabled && plainMarkerGroup) || (state.clusteringEnabled && isLargeNetwork)) {
                     if (plainRenderFrameId) cancelAnimationFrame(plainRenderFrameId);
                     plainRenderFrameId = requestAnimationFrame(() => renderMapMarkers(false));
                 }
