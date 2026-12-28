@@ -2524,7 +2524,12 @@
 
         function getKioskCommandUrl(kioskId, cmd) {
             const base = (state.kioskProxyUrl || KIOSK_CONTROL_BASE_URL || '').trim().replace(/\/+$/, '');
-            return `${base}/command?cmd=${encodeURIComponent(cmd)}&id=${encodeURIComponent(kioskId)}&city=TLT`;
+            const query = `cmd=${encodeURIComponent(cmd)}&id=${encodeURIComponent(kioskId)}&city=TLT`;
+            if (/[?&]/.test(base)) {
+                const separator = base.endsWith('&') || base.endsWith('?') ? '' : '&';
+                return `${base}${separator}${query}`;
+            }
+            return `${base}/command?${query}`;
         }
 
         function requestKioskCommand(kioskId, cmd, autoExecute = false) {
@@ -2554,7 +2559,8 @@
             document.getElementById('kioskCmdConfirmBtn').classList.add('hidden');
             descEl.textContent = `Отправка команды ${cmd} для киоска №${kioskId}...`;
             try {
-                const resp = await fetch(url, { credentials: 'include' });
+                const isAppsScript = /script\.google\.com\/macros\/s\//i.test(url);
+                const resp = await fetch(url, isAppsScript ? { cache: 'no-store' } : { credentials: 'include', cache: 'no-store' });
                 const text = await resp.text();
                 descEl.textContent = resp.ok ? 'Результат выполнения:' : `Ошибка сервера (HTTP ${resp.status}):`;
                 let parsed = null; try { parsed = JSON.parse(text); } catch (e) {}
