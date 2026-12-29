@@ -820,6 +820,10 @@
             </div>
             <div class="p-3.5 sm:p-5 space-y-3">
                 <p id="kioskCmdDesc" class="text-xs text-slate-600"></p>
+                <div id="kioskCmdLogPicker" class="hidden grid grid-cols-2 gap-2">
+                    <button type="button" data-log-cmd="LOG_10" onclick="selectKioskLogCommand('LOG_10')" class="py-2 px-2.5 rounded-xl border border-sky-600 bg-sky-600 text-white text-xs font-extrabold transition">ЛОГ10</button>
+                    <button type="button" data-log-cmd="LOG_30" onclick="selectKioskLogCommand('LOG_30')" class="py-2 px-2.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-800 text-xs font-extrabold transition">ЛОГ30</button>
+                </div>
                 <div id="kioskCmdRichOutput" class="hidden space-y-2 max-h-[62vh] sm:max-h-72 overflow-y-auto custom-scrollbar pr-0.5"></div>
                 <pre id="kioskCmdOutput" class="hidden p-3 rounded-xl bg-slate-900 text-emerald-300 text-[11px] font-mono overflow-x-auto max-h-60 whitespace-pre-wrap"></pre>
             </div>
@@ -2552,13 +2556,74 @@
         function open2GisRoute(lat, lng) { if (lat == null || lng == null) return showToast('Нет координат', 'warning'); window.open(`https://2gis.ru/togliatti/directions/points/%7C${lng}%2C${lat}`, '_blank'); }
 
         let pendingKioskCommand = null;
-        const KIOSK_CMD_LABELS = { FILL_5L: 'Налить 5 литров', FILL_19L: 'Налить 19 литров', REBOOT: 'Перезагрузить киоск', LOG_10: 'Последние 10 продаж' };
+        const KIOSK_CMD_LABELS = {
+            FILL_5L: 'Налить 5 литров',
+            FILL_19L: 'Налить 19 литров',
+            REBOOT: 'Перезагрузить киоск',
+            LOG_10: 'ЛОГ10 (Последние 10 продаж)',
+            LOG_30: 'ЛОГ30 (Последние 30 продаж)'
+        };
+
+        function updateKioskLogPickerUi(activeCmd) {
+            const picker = document.getElementById('kioskCmdLogPicker');
+            if (!picker) return;
+            const isLogCmd = /^LOG_(10|30)$/.test(activeCmd);
+            picker.classList.toggle('hidden', !isLogCmd);
+            picker.querySelectorAll('[data-log-cmd]').forEach(btn => {
+                const isSelected = btn.getAttribute('data-log-cmd') === activeCmd;
+                btn.className = isSelected
+                    ? 'py-2 px-2.5 rounded-xl border border-sky-600 bg-sky-600 text-white text-xs font-extrabold transition'
+                    : 'py-2 px-2.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-800 text-xs font-extrabold transition';
+            });
+        }
+
+        function selectKioskLogCommand(cmd) {
+            if (!pendingKioskCommand) return;
+            const normalizedCmd = /^LOG_(10|30)$/.test(cmd) ? cmd : 'LOG_10';
+            pendingKioskCommand = { ...pendingKioskCommand, cmd: normalizedCmd };
+            document.getElementById('kioskCmdTitle').textContent = `Киоск №${pendingKioskCommand.kioskId} — ${KIOSK_CMD_LABELS[normalizedCmd] || normalizedCmd}`;
+            document.getElementById('kioskCmdDesc').textContent = `Выбрана команда «${KIOSK_CMD_LABELS[normalizedCmd] || normalizedCmd}». Нажмите «Подтвердить команду» для отправки.`;
+            updateKioskLogPickerUi(normalizedCmd);
+            const confirmBtn = document.getElementById('kioskCmdConfirmBtn');
+            if (confirmBtn) {
+                confirmBtn.textContent = `Подтвердить ${normalizedCmd}`;
+                confirmBtn.classList.remove('hidden');
+            }
+        }
+
+        function requestKioskCommand(kioskId, cmd, autoExecute = false) {
+            if (!isAdminMode()) return;
+            const normalizedCmd = cmd === 'LOG_50' ? 'LOG_30' : cmd;
+            pendingKioskCommand = { kioskId, cmd: normalizedCmd };
+            const isLogCmd = /^LOG_(10|30)$/.test(normalizedCmd);
+            document.getElementById('kioskCmdTitle').textContent = `Киоск №${kioskId} — ${KIOSK_CMD_LABELS[normalizedCmd] || normalizedCmd}`;
+            document.getElementById('kioskCmdDesc').textContent = isLogCmd
+                ? `Выберите LOG_10 или LOG_30 и нажмите «Подтвердить ${normalizedCmd}» для отправки.`
+                : `Подтвердите отправку команды «${KIOSK_CMD_LABELS[normalizedCmd] || normalizedCmd}» на киоск №${kioskId}.`;
+            updateKioskLogPickerUi(normalizedCmd);
+            document.getElementById('kioskCmdOutput').classList.add('hidden');
+            document.getElementById('kioskCmdRichOutput').classList.add('hidden');
+            const confirmBtn = document.getElementById('kioskCmdConfirmBtn');
+            if (confirmBtn) {
+                confirmBtn.textContent = isLogCmd ? `Подтвердить ${normalizedCmd}` : 'Выполнить';
+                confirmBtn.classList.toggle('hidden', autoExecute && !isLogCmd);
+            }
+            document.getElementById('kioskCmdOpenTabBtn').classList.add('hidden');
+            openModal('kioskCmdModal');
+            if (autoExecute && !isLogCmd) executePendingKioskCommand();
+        }
+
+        function selectKioskLogCommand(cmd) {
+            if (!pendingKioskCommand) return;
+            requestKioskCommand(pendingKioskCommand.kioskId, cmd, true);
+        }
 
         function requestKioskCommand(kioskId, cmd, autoExecute = false) {
             if (!isAdminMode()) return;
             pendingKioskCommand = { kioskId, cmd };
             document.getElementById('kioskCmdTitle').textContent = `Киоск №${kioskId} — ${KIOSK_CMD_LABELS[cmd] || cmd}`;
             document.getElementById('kioskCmdDesc').textContent = `Подтвердите отправку команды «${KIOSK_CMD_LABELS[cmd] || cmd}» на киоск №${kioskId}.`;
+            updateKioskLogPickerUi(cmd);
             document.getElementById('kioskCmdOutput').classList.add('hidden');
             document.getElementById('kioskCmdRichOutput').classList.add('hidden');
             document.getElementById('kioskCmdConfirmBtn').classList.toggle('hidden', autoExecute);
@@ -2730,6 +2795,7 @@
         }
 
         window.requestKioskCommand = requestKioskCommand;
+        window.selectKioskLogCommand = selectKioskLogCommand;
         window.executePendingKioskCommand = executePendingKioskCommand;
         window.openPendingKioskCommandInTab = openPendingKioskCommandInTab;
 
