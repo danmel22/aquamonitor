@@ -805,21 +805,21 @@
     </div>
 
     <!-- МОДАЛЬНОЕ ОКНО: УПРАВЛЕНИЕ КИОСКОМ -->
-    <div id="kioskCmdModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-md overflow-hidden">
-            <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
-                <div class="flex items-center gap-2">
-                    <i data-lucide="terminal" class="w-5 h-5 text-sky-600"></i>
-                    <h2 id="kioskCmdTitle" class="font-bold text-slate-900 text-base">Управление киоском</h2>
+    <div id="kioskCmdModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-2.5 sm:p-4">
+        <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-md sm:max-w-lg overflow-hidden">
+            <div class="px-4 sm:px-5 py-3.5 sm:py-4 border-b border-slate-100 flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2 min-w-0">
+                    <i data-lucide="terminal" class="w-5 h-5 text-sky-600 shrink-0"></i>
+                    <h2 id="kioskCmdTitle" class="font-bold text-slate-900 text-sm sm:text-base truncate">Управление киоском</h2>
                 </div>
-                <button onclick="closeModal('kioskCmdModal')" class="p-1.5 rounded-xl text-slate-400 hover:bg-slate-100"><i data-lucide="x" class="w-5 h-5"></i></button>
+                <button onclick="closeModal('kioskCmdModal')" class="p-1.5 rounded-xl text-slate-400 hover:bg-slate-100 shrink-0"><i data-lucide="x" class="w-5 h-5"></i></button>
             </div>
-            <div class="p-5 space-y-3">
+            <div class="p-3.5 sm:p-5 space-y-3">
                 <p id="kioskCmdDesc" class="text-xs text-slate-600"></p>
-                <div id="kioskCmdRichOutput" class="hidden space-y-2 max-h-72 overflow-y-auto custom-scrollbar"></div>
+                <div id="kioskCmdRichOutput" class="hidden space-y-2 max-h-[62vh] sm:max-h-72 overflow-y-auto custom-scrollbar pr-0.5"></div>
                 <pre id="kioskCmdOutput" class="hidden p-3 rounded-xl bg-slate-900 text-emerald-300 text-[11px] font-mono overflow-x-auto max-h-60 whitespace-pre-wrap"></pre>
             </div>
-            <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-100 flex justify-end gap-2 flex-wrap">
+            <div class="px-4 sm:px-5 py-3 sm:py-3.5 bg-slate-50 border-t border-slate-100 flex justify-end gap-2 flex-wrap">
                 <button id="kioskCmdOpenTabBtn" onclick="openPendingKioskCommandInTab()" class="hidden px-4 py-2 rounded-xl text-xs font-semibold bg-amber-500 hover:bg-amber-600 text-white">Открыть в новой вкладке</button>
                 <button onclick="closeModal('kioskCmdModal')" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-200/70">Закрыть</button>
                 <button id="kioskCmdConfirmBtn" onclick="executePendingKioskCommand()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-sky-600 hover:bg-sky-700 text-white">Выполнить</button>
@@ -1546,7 +1546,18 @@
                 <div class="rounded-xl bg-red-50/90 border border-red-200/90 p-2 space-y-1">
                     <div class="text-[10px] font-extrabold uppercase tracking-wider text-red-700">Внимание</div>
                     <div class="flex flex-wrap gap-1">
-                        ${attentionReasons.map(r => `<span class="px-1.5 py-0.5 rounded-md bg-white text-red-700 border border-red-200 text-[10px] font-bold leading-tight">${escapeHtml(r)}</span>`).join('')}
+                        ${attentionReasons.map(r => {
+                            const isTask = String(r).startsWith('📋');
+                            if (isTask && isAdminMode()) {
+                                const cleanTask = String(r).replace(/^📋\s*/, '');
+                                const encodedTask = encodeURIComponent(cleanTask);
+                                return `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-white text-red-700 border border-red-200 text-[10px] font-bold leading-tight">
+                                    <span>${escapeHtml(r)}</span>
+                                    <button type="button" onclick="event.stopPropagation(); requestCompleteTask('${escapeHtml(kiosk.id)}', decodeURIComponent('${encodedTask}'))" class="ml-0.5 px-1.5 py-0.5 rounded bg-emerald-600 hover:bg-emerald-700 text-white text-[9px] font-extrabold transition" title="Отметить выполненной">Выполнено</button>
+                                </span>`;
+                            }
+                            return `<span class="px-1.5 py-0.5 rounded-md bg-white text-red-700 border border-red-200 text-[10px] font-bold leading-tight">${escapeHtml(r)}</span>`;
+                        }).join('')}
                     </div>
                 </div>` : '';
             const adminControlsHtml = isAdminMode() ? `
@@ -2577,7 +2588,7 @@
                     const rawAns = String(parsed.ANS || '').trim();
                     const cleanCode = String(parsed.CODE || '').replace(/\\n|\r|\n/g, ' ').replace(/\s+/g, ' ').trim();
 
-                    // Парсим строки продаж из LOG_10 и поддерживаем возможный состав купюр/монет в скобках или отдельных строках
+                    // Парсим строки продаж из LOG_10 и номиналы монет/купюр для наличных оплат
                     const lines = rawAns ? rawAns.split(/\r?\n/).map(l => l.trim()).filter(Boolean) : [];
                     const denomDefs = [
                         { label: '1 ₽ монета', short: '1 ₽ (мон.)' },
@@ -2632,25 +2643,49 @@
                     const partsHtml = [];
 
                     if (rows.length > 0) {
+                        // Мобильная карточная вёрстка (sm:hidden), чтобы НАЛИЧНЫЕ и номиналы не обрезались
                         partsHtml.push(`
-                            <div class="border border-slate-200 rounded-xl overflow-hidden bg-white">
+                            <div class="space-y-2 sm:hidden">
+                                ${rows.map(r => {
+                                    const payBadge = r.isCard
+                                        ? '<span class="px-2 py-0.5 rounded-md bg-sky-50 text-sky-700 border border-sky-200 text-[10px] font-bold shrink-0 whitespace-nowrap">Карта</span>'
+                                        : '<span class="px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-bold shrink-0 whitespace-nowrap">Наличные</span>';
+                                    const denomsHtml = (!r.isCard && r.cashDenoms.length > 0)
+                                        ? `<div class="mt-2 flex flex-wrap gap-1 min-w-0">${r.cashDenoms.map(d => `<span class="px-2 py-0.5 rounded-md bg-amber-50 text-amber-900 border border-amber-200 text-[10px] font-semibold whitespace-nowrap">${escapeHtml(d)}</span>`).join('')}</div>`
+                                        : '';
+                                    return `
+                                        <div class="p-2.5 rounded-xl border ${r.isCard ? 'border-slate-200 bg-white' : 'border-amber-200/90 bg-amber-50/20'} overflow-hidden">
+                                            <div class="flex items-center justify-between gap-2 min-w-0">
+                                                <span class="text-[11px] text-slate-500 font-medium truncate">${escapeHtml(r.date)} ${escapeHtml(r.time)}</span>
+                                                ${payBadge}
+                                            </div>
+                                            <div class="mt-1 flex items-baseline justify-between gap-2">
+                                                <span class="text-sm font-extrabold text-slate-900">${escapeHtml(r.rub)} ₽</span>
+                                                <span class="text-xs font-bold text-sky-700">${escapeHtml(r.liters)} л</span>
+                                            </div>
+                                            ${denomsHtml}
+                                        </div>
+                                    `;
+                                }).join('')}
+                            </div>
+                            <div class="hidden sm:block border border-slate-200 rounded-xl overflow-x-auto bg-white">
                                 <table class="w-full text-left border-collapse text-xs">
                                     <thead class="bg-slate-50 border-b border-slate-200 text-slate-500">
-                                        <tr><th class="py-2 px-3">Дата</th><th class="py-2 px-3">Сумма</th><th class="py-2 px-3">Объём</th><th class="py-2 px-3">Оплата</th></tr>
+                                        <tr><th class="py-2 px-3">Дата</th><th class="py-2 px-3">Сумма</th><th class="py-2 px-3">Объём</th><th class="py-2 px-3 min-w-[140px]">Оплата</th></tr>
                                     </thead>
                                     <tbody class="divide-y divide-slate-100">
                                         ${rows.map(r => {
                                             const payBadge = r.isCard
-                                                ? '<span class="px-1.5 py-0.5 rounded bg-sky-50 text-sky-700 border border-sky-200 text-[10px] font-bold">Карта</span>'
-                                                : '<span class="px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-bold">Наличные</span>';
+                                                ? '<span class="px-1.5 py-0.5 rounded bg-sky-50 text-sky-700 border border-sky-200 text-[10px] font-bold whitespace-nowrap">Карта</span>'
+                                                : '<span class="px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-bold whitespace-nowrap">Наличные</span>';
                                             const denomsHtml = (!r.isCard && r.cashDenoms.length > 0)
-                                                ? `<div class="mt-1 flex flex-wrap gap-1">${r.cashDenoms.map(d => `<span class="px-1.5 py-0.5 rounded-md bg-amber-50/90 text-amber-900 border border-amber-200/80 text-[10px] font-semibold">${escapeHtml(d)}</span>`).join('')}</div>`
+                                                ? `<div class="mt-1 flex flex-wrap gap-1">${r.cashDenoms.map(d => `<span class="px-1.5 py-0.5 rounded-md bg-amber-50/90 text-amber-900 border border-amber-200/80 text-[10px] font-semibold whitespace-nowrap">${escapeHtml(d)}</span>`).join('')}</div>`
                                                 : '';
                                             return `<tr>
                                                 <td class="py-2 px-3 align-top whitespace-nowrap">${escapeHtml(r.date)} ${escapeHtml(r.time)}</td>
                                                 <td class="py-2 px-3 align-top font-bold whitespace-nowrap">${escapeHtml(r.rub)} ₽</td>
                                                 <td class="py-2 px-3 align-top text-sky-700 font-semibold whitespace-nowrap">${escapeHtml(r.liters)} л</td>
-                                                <td class="py-2 px-3 align-top">${payBadge}${denomsHtml}</td>
+                                                <td class="py-2 px-3 align-top min-w-[140px]">${payBadge}${denomsHtml}</td>
                                             </tr>`;
                                         }).join('')}
                                     </tbody>
