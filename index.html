@@ -18,7 +18,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-    <!-- Tailwind CSS -->
+    <!-- Tailwind CSS (для продакшена рекомендуется предсборка CSS) -->
     <script src="https://cdn.tailwindcss.com"></script>
 
     <!-- Иконки Lucide -->
@@ -52,6 +52,7 @@
             background: #94a3b8;
         }
 
+        /* Кастомные маркеры-капли с визуальным уровнем заполнения */
         .aqua-marker-wrapper {
             background: transparent;
             border: none;
@@ -78,6 +79,7 @@
             box-shadow: 0 5px 12px rgba(15, 23, 42, 0.42);
         }
 
+        /* Пульсация маркеров слоя «Внимание» */
         @keyframes aquaAttentionPulse {
             0%, 100% {
                 transform: scale(1);
@@ -146,6 +148,7 @@
             text-shadow: 0 1px 3px rgba(0, 0, 0, 0.65);
         }
 
+        /* Бейдж госномера машины на маркере */
         .aqua-trip-tag {
             position: absolute;
             top: -6px;
@@ -162,6 +165,7 @@
             pointer-events: none;
         }
 
+        /* Кастомный стиль кластеров */
         .aqua-cluster-icon {
             background: transparent;
             border: none;
@@ -180,6 +184,7 @@
             box-shadow: 0 4px 12px rgba(15, 23, 42, 0.28);
         }
 
+        /* Оформление всплывающего окна Leaflet */
         .leaflet-popup-content-wrapper {
             border-radius: 18px !important;
             padding: 0 !important;
@@ -351,6 +356,7 @@
                 </div>
             </div>
 
+            <!-- Сводные KPI-карточки -->
             <div class="p-3 border-b border-slate-100 bg-slate-50/70 shrink-0">
                 <div class="grid grid-cols-3 gap-2">
                     <button onclick="setFilter('all')" class="bg-white hover:bg-slate-50 p-2.5 rounded-xl border border-slate-200/80 shadow-2xs text-left transition">
@@ -368,6 +374,7 @@
                 </div>
             </div>
 
+            <!-- Поиск и фильтры -->
             <div class="p-3 border-b border-slate-100 space-y-2.5 bg-white shrink-0">
                 <div class="relative">
                     <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
@@ -383,6 +390,7 @@
                     </button>
                 </div>
 
+                <!-- Фильтры: Все | Внимание | Аномалия | Пустые | Низкий | Без связи -->
                 <div id="filterButtonsContainer" class="flex items-center gap-1.5 flex-wrap">
                     <button data-filter="all" onclick="setFilter('all')" class="filter-pill px-2.5 py-1.5 rounded-xl text-[11px] font-semibold border transition flex items-center gap-1">
                         <span>Все</span>
@@ -411,6 +419,7 @@
                 </div>
             </div>
 
+            <!-- Прокручиваемый список карточек водоматов -->
             <div id="kioskListContainer" onscroll="handleListScroll(this)" class="flex-1 overflow-y-auto p-3 space-y-2.5 custom-scrollbar bg-slate-50/40 pb-6"></div>
         </aside>
 
@@ -418,6 +427,7 @@
         <main class="flex-1 relative w-full h-full order-1 lg:order-2">
             <div id="map" class="w-full h-full z-10"></div>
 
+            <!-- Fallback при недоступном CDN Leaflet -->
             <div id="mapFallbackBanner" class="hidden absolute inset-0 z-30 bg-slate-100/95 backdrop-blur-xs flex items-center justify-center p-4">
                 <div class="bg-white border border-slate-200 rounded-2xl shadow-xl p-5 max-w-sm text-center space-y-3">
                     <div class="w-11 h-11 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center mx-auto">
@@ -429,6 +439,7 @@
                 </div>
             </div>
 
+            <!-- Кнопки «Вся сеть» и «Кластеры» в одном flex-контейнере -->
             <div class="absolute top-3 left-14 z-20 flex items-center gap-2">
                 <button onclick="fitAllMarkers()" class="bg-white/95 backdrop-blur-xs hover:bg-white active:scale-95 text-slate-700 px-3 py-2 rounded-xl shadow-md border border-slate-200 text-xs font-semibold flex items-center gap-1.5 transition" title="Показать все водоматы на экране">
                     <i data-lucide="maximize-2" class="w-3.5 h-3.5 text-sky-600"></i>
@@ -647,7 +658,7 @@
 
                 <div>
                     <label for="kioskProxyUrlInput" class="block text-xs font-semibold text-slate-700 mb-1.5">URL прокси управления киосками (опционально)</label>
-                    <input id="kioskProxyUrlInput" type="url" placeholder="https://your-proxy.example.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 outline-none text-xs sm:text-sm">
+                    <input id="kioskProxyUrlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 outline-none text-xs sm:text-sm">
                 </div>
 
                 <div>
@@ -794,21 +805,21 @@
     </div>
 
     <!-- МОДАЛЬНОЕ ОКНО: УПРАВЛЕНИЕ КИОСКОМ -->
-    <div id="kioskCmdModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-2.5 sm:p-4">
-        <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-lg overflow-hidden">
-            <div class="px-4 sm:px-5 py-3.5 sm:py-4 border-b border-slate-100 flex items-center justify-between gap-2">
-                <div class="flex items-center gap-2 min-w-0">
-                    <i data-lucide="terminal" class="w-5 h-5 text-sky-600 shrink-0"></i>
-                    <h2 id="kioskCmdTitle" class="font-bold text-slate-900 text-sm sm:text-base truncate">Управление киоском</h2>
+    <div id="kioskCmdModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-md overflow-hidden">
+            <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="terminal" class="w-5 h-5 text-sky-600"></i>
+                    <h2 id="kioskCmdTitle" class="font-bold text-slate-900 text-base">Управление киоском</h2>
                 </div>
-                <button onclick="closeModal('kioskCmdModal')" class="p-1.5 rounded-xl text-slate-400 hover:bg-slate-100 shrink-0"><i data-lucide="x" class="w-5 h-5"></i></button>
+                <button onclick="closeModal('kioskCmdModal')" class="p-1.5 rounded-xl text-slate-400 hover:bg-slate-100"><i data-lucide="x" class="w-5 h-5"></i></button>
             </div>
-            <div class="p-3.5 sm:p-5 space-y-3">
+            <div class="p-5 space-y-3">
                 <p id="kioskCmdDesc" class="text-xs text-slate-600"></p>
-                <div id="kioskCmdRichOutput" class="hidden space-y-2 max-h-[62vh] sm:max-h-80 overflow-y-auto custom-scrollbar pr-0.5"></div>
+                <div id="kioskCmdRichOutput" class="hidden space-y-2 max-h-72 overflow-y-auto custom-scrollbar"></div>
                 <pre id="kioskCmdOutput" class="hidden p-3 rounded-xl bg-slate-900 text-emerald-300 text-[11px] font-mono overflow-x-auto max-h-60 whitespace-pre-wrap"></pre>
             </div>
-            <div class="px-4 sm:px-5 py-3 sm:py-3.5 bg-slate-50 border-t border-slate-100 flex justify-end gap-2 flex-wrap">
+            <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-100 flex justify-end gap-2 flex-wrap">
                 <button id="kioskCmdOpenTabBtn" onclick="openPendingKioskCommandInTab()" class="hidden px-4 py-2 rounded-xl text-xs font-semibold bg-amber-500 hover:bg-amber-600 text-white">Открыть в новой вкладке</button>
                 <button onclick="closeModal('kioskCmdModal')" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-200/70">Закрыть</button>
                 <button id="kioskCmdConfirmBtn" onclick="executePendingKioskCommand()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-sky-600 hover:bg-sky-700 text-white">Выполнить</button>
@@ -855,8 +866,8 @@
             USER_ROLE: 'aquamonitor_user_role_v2',
             ADMIN_PIN: 'aquamonitor_admin_pin_v2',
             SAVED_SHIFT_PLANS: 'aquamonitor_saved_shift_plans_v2',
-            TASK_COMPLETE_URL: 'aquamonitor_task_complete_url_v1',
-            KIOSK_PROXY_URL: 'aquamonitor_kiosk_proxy_url_v1'
+            KIOSK_PROXY_URL: 'aquamonitor_kiosk_proxy_url_v1',
+            TASK_COMPLETE_URL: 'aquamonitor_task_complete_url_v1'
         };
 
         const TEXT_LEVEL_PERCENT = {
@@ -1105,6 +1116,9 @@
         function openModal(id) { document.getElementById(id)?.classList.remove('hidden'); }
         function closeModal(id) { document.getElementById(id)?.classList.add('hidden'); }
 
+        /* =========================================================================
+           ЗАКРЫТИЕ ЗАДАЧ ЧЕРЕЗ GOOGLE APPS SCRIPT
+           ========================================================================= */
         function requestCompleteTask(kioskId, taskText) {
             if (!isAdminMode()) return;
             state.pendingTaskClose = { kioskId: String(kioskId), taskText: String(taskText || '') };
@@ -1796,20 +1810,19 @@
         function resetDefaultSheetUrl() {
             document.getElementById('sheetUrlInput').value = DEFAULT_SHEET_URL;
             document.getElementById('taskCompleteUrlInput').value = DEFAULT_TASK_COMPLETE_URL;
-            document.getElementById('kioskProxyUrlInput').value = '';
         }
 
         function saveSheetsSettings() {
             const urlVal = (document.getElementById('sheetUrlInput')?.value || '').trim();
             const taskUrlVal = (document.getElementById('taskCompleteUrlInput')?.value || '').trim();
-            const proxyUrlVal = (document.getElementById('kioskProxyUrlInput')?.value || '').trim();
             const secVal = parseInt(document.getElementById('refreshIntervalSelect')?.value || '60', 10);
+            const proxyVal = (document.getElementById('kioskProxyUrlInput')?.value || '').trim();
             if (!urlVal) return showToast('Укажите ссылку на Google Таблицу', 'error');
             if (taskUrlVal && !/^https?:\/\//i.test(taskUrlVal)) return showToast('URL закрытия задач должен начинаться с https:// или http://', 'error');
-            if (proxyUrlVal && !/^https?:\/\//i.test(proxyUrlVal)) return showToast('URL прокси управления должен начинаться с https:// или http://', 'error');
+            if (proxyVal && !/^https?:\/\//i.test(proxyVal)) return showToast('URL прокси должен начинаться с https:// или http://', 'error');
             state.sheetUrl = urlVal;
             state.taskCompleteUrl = taskUrlVal || DEFAULT_TASK_COMPLETE_URL;
-            state.kioskProxyUrl = proxyUrlVal.replace(/\/+$/, '');
+            state.kioskProxyUrl = proxyVal;
             state.refreshIntervalSec = isNaN(secVal) ? 60 : secVal;
             state.hasFittedInitialBounds = false;
             sheetParseCache = { hash: null, kiosks: null, unmatched: null, timestamp: 0 };
@@ -2522,16 +2535,6 @@
         let pendingKioskCommand = null;
         const KIOSK_CMD_LABELS = { FILL_5L: 'Налить 5 литров', FILL_19L: 'Налить 19 литров', REBOOT: 'Перезагрузить киоск', LOG_10: 'Последние 10 продаж' };
 
-        function getKioskCommandUrl(kioskId, cmd) {
-            const base = (state.kioskProxyUrl || KIOSK_CONTROL_BASE_URL || '').trim().replace(/\/+$/, '');
-            const query = `cmd=${encodeURIComponent(cmd)}&id=${encodeURIComponent(kioskId)}&city=TLT`;
-            if (/[?&]/.test(base)) {
-                const separator = base.endsWith('&') || base.endsWith('?') ? '' : '&';
-                return `${base}${separator}${query}`;
-            }
-            return `${base}/command?${query}`;
-        }
-
         function requestKioskCommand(kioskId, cmd, autoExecute = false) {
             if (!isAdminMode()) return;
             pendingKioskCommand = { kioskId, cmd };
@@ -2548,19 +2551,25 @@
         function openPendingKioskCommandInTab() {
             if (!pendingKioskCommand) return;
             const { kioskId, cmd } = pendingKioskCommand;
-            window.open(getKioskCommandUrl(kioskId, cmd), '_blank');
+            window.open(`${KIOSK_CONTROL_BASE_URL}/command?cmd=${encodeURIComponent(cmd)}&id=${encodeURIComponent(kioskId)}&city=TLT`, '_blank');
         }
 
         async function executePendingKioskCommand() {
             if (!pendingKioskCommand) return;
             const { kioskId, cmd } = pendingKioskCommand;
-            const url = getKioskCommandUrl(kioskId, cmd);
+            const proxyBase = (state.kioskProxyUrl || '').trim();
+            const isValidProxy = /^https?:\/\//i.test(proxyBase);
+            const url = isValidProxy ? `${proxyBase}${proxyBase.includes('?') ? '&' : '?'}cmd=${encodeURIComponent(cmd)}&id=${encodeURIComponent(kioskId)}&city=TLT` : `${KIOSK_CONTROL_BASE_URL}/command?cmd=${encodeURIComponent(cmd)}&id=${encodeURIComponent(kioskId)}&city=TLT`;
             const descEl = document.getElementById('kioskCmdDesc'), outEl = document.getElementById('kioskCmdOutput'), richEl = document.getElementById('kioskCmdRichOutput');
             document.getElementById('kioskCmdConfirmBtn').classList.add('hidden');
+            if (proxyBase && !isValidProxy) {
+                descEl.textContent = 'В настройках указан некорректный URL прокси.';
+                outEl.textContent = 'Укажите URL вида https://script.google.com/macros/s/.../exec';
+                outEl.classList.remove('hidden'); return;
+            }
             descEl.textContent = `Отправка команды ${cmd} для киоска №${kioskId}...`;
             try {
-                const isAppsScript = /script\.google\.com\/macros\/s\//i.test(url);
-                const resp = await fetch(url, isAppsScript ? { cache: 'no-store' } : { credentials: 'include', cache: 'no-store' });
+                const resp = await fetch(url, isValidProxy ? {} : { credentials: 'include' });
                 const text = await resp.text();
                 descEl.textContent = resp.ok ? 'Результат выполнения:' : `Ошибка сервера (HTTP ${resp.status}):`;
                 let parsed = null; try { parsed = JSON.parse(text); } catch (e) {}
@@ -2568,6 +2577,7 @@
                     const rawAns = String(parsed.ANS || '').trim();
                     const cleanCode = String(parsed.CODE || '').replace(/\\n|\r|\n/g, ' ').replace(/\s+/g, ' ').trim();
 
+                    // Парсим строки продаж из LOG_10 и поддерживаем возможный состав купюр/монет в скобках или отдельных строках
                     const lines = rawAns ? rawAns.split(/\r?\n/).map(l => l.trim()).filter(Boolean) : [];
                     const denomDefs = [
                         { label: '1 ₽ монета', short: '1 ₽ (мон.)' },
@@ -2623,30 +2633,7 @@
 
                     if (rows.length > 0) {
                         partsHtml.push(`
-                            <div class="space-y-2 sm:hidden">
-                                ${rows.map(r => {
-                                    const payBadge = r.isCard
-                                        ? '<span class="px-2 py-0.5 rounded-md bg-sky-50 text-sky-700 border border-sky-200 text-[10px] font-bold">Карта</span>'
-                                        : '<span class="px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-bold">Наличные</span>';
-                                    const denomsHtml = (!r.isCard && r.cashDenoms.length > 0)
-                                        ? `<div class="mt-2 flex flex-wrap gap-1">${r.cashDenoms.map(d => `<span class="px-2 py-0.5 rounded-md bg-amber-50 text-amber-900 border border-amber-200 text-[10px] font-semibold whitespace-nowrap">${escapeHtml(d)}</span>`).join('')}</div>`
-                                        : '';
-                                    return `
-                                        <div class="p-2.5 rounded-xl border border-slate-200 bg-white">
-                                            <div class="flex items-center justify-between gap-2">
-                                                <span class="text-[11px] text-slate-500 font-medium">${escapeHtml(r.date)} ${escapeHtml(r.time)}</span>
-                                                ${payBadge}
-                                            </div>
-                                            <div class="mt-1 flex items-baseline justify-between gap-2">
-                                                <span class="text-sm font-extrabold text-slate-900">${escapeHtml(r.rub)} ₽</span>
-                                                <span class="text-xs font-bold text-sky-700">${escapeHtml(r.liters)} л</span>
-                                            </div>
-                                            ${denomsHtml}
-                                        </div>
-                                    `;
-                                }).join('')}
-                            </div>
-                            <div class="hidden sm:block border border-slate-200 rounded-xl overflow-x-auto bg-white">
+                            <div class="border border-slate-200 rounded-xl overflow-hidden bg-white">
                                 <table class="w-full text-left border-collapse text-xs">
                                     <thead class="bg-slate-50 border-b border-slate-200 text-slate-500">
                                         <tr><th class="py-2 px-3">Дата</th><th class="py-2 px-3">Сумма</th><th class="py-2 px-3">Объём</th><th class="py-2 px-3">Оплата</th></tr>
@@ -2657,7 +2644,7 @@
                                                 ? '<span class="px-1.5 py-0.5 rounded bg-sky-50 text-sky-700 border border-sky-200 text-[10px] font-bold">Карта</span>'
                                                 : '<span class="px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-bold">Наличные</span>';
                                             const denomsHtml = (!r.isCard && r.cashDenoms.length > 0)
-                                                ? `<div class="mt-1 flex flex-wrap gap-1">${r.cashDenoms.map(d => `<span class="px-1.5 py-0.5 rounded-md bg-amber-50/90 text-amber-900 border border-amber-200/80 text-[10px] font-semibold whitespace-nowrap">${escapeHtml(d)}</span>`).join('')}</div>`
+                                                ? `<div class="mt-1 flex flex-wrap gap-1">${r.cashDenoms.map(d => `<span class="px-1.5 py-0.5 rounded-md bg-amber-50/90 text-amber-900 border border-amber-200/80 text-[10px] font-semibold">${escapeHtml(d)}</span>`).join('')}</div>`
                                                 : '';
                                             return `<tr>
                                                 <td class="py-2 px-3 align-top whitespace-nowrap">${escapeHtml(r.date)} ${escapeHtml(r.time)}</td>
@@ -2691,9 +2678,11 @@
                 }
                 outEl.textContent = text || '(пустой ответ)'; outEl.classList.remove('hidden');
             } catch (err) {
-                descEl.textContent = 'Браузер заблокировал прямой запрос (HTTP/CORS).';
+                descEl.textContent = proxyBase ? 'Ошибка обращения к прокси:' : 'Браузер заблокировал прямой запрос (HTTP/CORS).';
                 outEl.textContent = `URL: ${url}\nОшибка: ${err.message}`; outEl.classList.remove('hidden');
-                document.getElementById('kioskCmdOpenTabBtn').classList.remove('hidden');
+                if (!isValidProxy) {
+                    document.getElementById('kioskCmdOpenTabBtn').classList.remove('hidden');
+                }
             }
         }
 
